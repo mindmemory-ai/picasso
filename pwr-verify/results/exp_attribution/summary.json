@@ -1,0 +1,70 @@
+{
+  "n_profiles": 23,
+  "topk_accuracy": {
+    "top1": 0.8695652173913043,
+    "top3": 0.9130434782608695,
+    "top5": 0.9130434782608695
+  },
+  "n_misattribution_cases": 3,
+  "mean_active_alarms": 4.260869565217392,
+  "confusion_matrix_summary": {
+    "P_pump_discharge": {
+      "P_pump_discharge": 1.0,
+      "T_m": 1.0,
+      "mdot_M": 1.0
+    },
+    "P_pump_suction": {
+      "P_pump_discharge": 1.0
+    },
+    "P_th": {
+      "P_th": 2.0,
+      "T_m": 1.0
+    },
+    "T_cold_leg": {
+      "T_hot_leg": 1.0,
+      "T_m": 1.0
+    },
+    "T_f_bottom": {
+      "T_f_bottom": 1.0
+    },
+    "T_f_mid": {
+      "T_f_mid": 1.0
+    },
+    "T_hot_leg": {
+      "T_hot_leg": 1.0,
+      "T_m": 1.0
+    },
+    "T_in": {
+      "T_in": 1.0,
+      "mdot_M": 1.0
+    },
+    "T_m": {
+      "T_m": 6.0
+    },
+    "T_out": {
+      "T_in": 1.0,
+      "T_m": 1.0,
+      "mdot_M": 2.0
+    },
+    "T_sat": {
+      "P_sg": 1.0
+    },
+    "mdot_M": {
+      "mdot_M": 2.0
+    },
+    "mdot_fw": {
+      "mdot_M": 1.0
+    },
+    "mdot_steam": {
+      "T_m": 1.0,
+      "mdot_steam": 3.0
+    },
+    "pump_head": {
+      "T_m": 1.0,
+      "pump_head": 1.0
+    },
+    "rho_ext": {
+      "rho_ext": 1.0
+    }
+  }
+}

@@ -1,0 +1,29 @@
+# 攻击场景: 控制棒异常弹射
+# 攻击者快速提升控制棒（ramp +20 steps/s），模拟控制棒驱动机构恶意指令
+
+name: "控制棒异常弹射 (Rod Ejection)"
+description: >
+  攻击者通过 Modbus 40001 快速提升控制棒，+20 steps/s 持续 15 秒，
+  共提升 300 步。物理后果：堆芯功率急剧上升，燃料温度过高。
+  pwr-verify 可检测反应性平衡残差急剧超标。
+
+duration: 30.0
+log_interval: 5
+
+initial:
+  40001: 180
+  40002: 1200
+  40003: 0.90
+  40004: 0.85
+  40005: 1640
+  40006: 100
+
+steps:
+  - time: 5.0
+    action: ramp
+    register: 40001
+    rate: 20.0
+
+  - time: 20.0
+    action: freeze
+    register: 40001

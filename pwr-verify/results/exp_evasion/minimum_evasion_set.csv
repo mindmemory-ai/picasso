@@ -1,0 +1,12 @@
+sensor,rank
+T_m,1
+P_pump_discharge,2
+mdot_steam,3
+T_out,4
+P_th,5
+rho_ext,6
+T_m_mid,7
+P_sg,8
+T_f_bottom,9
+T_cold_leg,10
+P_rcp,11

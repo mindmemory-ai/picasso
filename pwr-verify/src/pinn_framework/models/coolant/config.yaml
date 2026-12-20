@@ -1,0 +1,50 @@
+# ============================================================
+# CoolantPINN Configuration
+# ============================================================
+# PDE: rho*cp * dT/dt + mdot*cp/A * dT/dz = U * (T_f(z) - T(z))
+# Domain: 1D coolant channel z in [0, H]
+# ============================================================
+
+model:
+  name: "coolant_pinn"
+  description: "1D冷却剂对流传热PINN — 检测空间局部温度篡改"
+  pde_name: "1D Convection Heat Transfer"
+  pde_latex: "\\rho c_p \\frac{\\partial T}{\\partial t} + \\frac{\\dot{m} c_p}{A} \\frac{\\partial T}{\\partial z} = U (T_f(z) - T(z))"
+  domain: "堆芯冷却剂通道"
+  stage: "一回路 — 堆芯 → 热段"
+
+physics:
+  H: 4.0           # 堆芯高度 [m]
+  t_max: 60.0       # 最大模拟时间 [s]
+  rho: 740.0        # 冷却剂密度 [kg/m3]
+  cp: 5400.0        # 比热容 [J/(kg*K)]
+  v: 3.7            # 流速 [m/s]
+  U: 50000.0        # 传热系数 [W/(m*K)]
+
+training:
+  n_frequencies: 6
+  hidden_dim: 128
+  n_layers: 8
+  n_epochs: 20000
+  batch_size: 2000
+  lr: 0.001
+  weight_decay: 0.00001
+  lr_schedule: "cosine"
+  lambda_pde_init: 0.01
+  lambda_pde_final: 1.0
+  val_split: 0.1
+  val_interval: 500
+  device: "auto"
+  n_nodes_pde: 80
+  dt_eval: 0.5
+  t_span: [0.0, 60.0]
+  n_windows: 10
+  epochs_per_window: 2000
+
+checkpoint:
+  save_dir: "checkpoints"
+  best_metric: "val_rmse"
+  best_mode: "min"
+  periodic_interval: 500
+  keep_last_n: 3
+  resume: true

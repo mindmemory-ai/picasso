@@ -1,0 +1,59 @@
+# ============================================================
+# FuelRadialPINN Configuration
+# ============================================================
+# PDE: rho*cp*dT/dt = (1/r)*d/dr(r*k_f*dT/dr) + q'''
+# Domain: fuel pellet radius r in [0, R_pellet]
+# ============================================================
+
+model:
+  name: "fuel_radial_pinn"
+  description: "1D燃料芯块径向热传导PINN — 检测芯块中心熔化/间隙导热异常"
+  pde_name: "Radial Heat Conduction in Cylindrical Fuel Pellet"
+  pde_latex: "\\rho_f c_{p,f} \\frac{\\partial T_f}{\\partial t} = \\frac{1}{r} \\frac{\\partial}{\\partial r} \\left(r k_f \\frac{\\partial T_f}{\\partial r}\\right) + q'''"
+  domain: "燃料芯块径向"
+  stage: "一回路 — 燃料 → 包壳"
+
+physics:
+  R_pellet: 0.0041   # 燃料芯块半径 [m] (4.1 mm)
+  H: 4.0              # 堆芯高度 [m] (z参数)
+  t_max: 20.0         # 最大时间 [s] (快速热响应)
+  rho_f: 10970.0      # UO2密度 [kg/m3]
+  cp_f: 300.0         # UO2比热容 [J/(kg*K)]
+  k_f: 3.5            # UO2热导率 [W/(m*K)] (名义值)
+  h_gap: 10000.0      # 间隙传热系数 [W/(m2*K)]
+  T_clad_expected: 620.0  # 包壳预期温度 [K]
+  # q''' ranges for training
+  q_max: 500000000.0   # 最大功率密度 [W/m3] (~500 MW/m3)
+  q_nominal: 250000000.0  # 名义功率密度 [W/m3]
+  T_surface_nominal: 700.0  # 芯块表面名义温度 [K]
+
+training:
+  n_frequencies: 6
+  hidden_dim: 128
+  n_layers: 6
+  n_epochs: 5000
+  batch_size: 2048
+  lr: 0.001
+  weight_decay: 0.00001
+  lr_schedule: "cosine"
+  lambda_pde_init: 0.1
+  lambda_pde_final: 1.0
+  val_split: 0.1
+  val_interval: 200
+  device: "auto"
+  # Data generation
+  n_r_points: 50
+  n_z_samples: 8
+  n_t_samples: 60
+  n_q_samples: 15
+  perturbation_level: 0.05
+  t_span: [0.0, 20.0]
+  dt_eval: 0.1
+
+checkpoint:
+  save_dir: "checkpoints"
+  best_metric: "val_rmse"
+  best_mode: "min"
+  periodic_interval: 200
+  keep_last_n: 3
+  resume: true

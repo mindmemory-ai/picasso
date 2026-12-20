@@ -1,0 +1,57 @@
+# ============================================================
+# LoopCoolantPINN Configuration
+# ============================================================
+# Output: T(s,t) — coolant temperature along full primary loop
+# Domain: full 37m loop arc-length s in [0, L_total]
+# ============================================================
+
+model:
+  name: "loop_coolant_pinn"
+  description: "全回路一维热工水力对流传热PINN — 覆盖堆芯-热段-SG-冷段-主泵"
+  pde_name: "Full-Loop 1D Convection Heat Transfer"
+  pde_latex: "\\rho c_p \\frac{\\partial T}{\\partial t} + \\frac{\\dot{m} c_p}{A} \\frac{\\partial T}{\\partial s} = Q(s)"
+  domain: "一回路完整环路"
+  stage: "一回路全流程 — 对流传热"
+
+physics:
+  L_total: 37.0          # 一回路总弧长 [m]
+  rho: 740.0             # 冷却剂密度 [kg/m3]
+  cp: 5400.0             # 比热容 [J/(kg·K)]
+  v_nom: 3.7              # 名义流速 [m/s]
+  A_flow: 0.8             # 流通截面 [m2]
+  mdot: 18000.0           # 质量流量 [kg/s] (rho * A * v)
+  U_core: 50000.0         # 堆芯传热系数 [W/(m·K)]
+  U_sg: 50000.0           # SG传热系数 [W/(m·K)]
+  T_offset: 560.0         # 温度偏置 (K, 输出 = raw * scale + offset)
+  T_scale: 10.0           # 温度缩放
+  n_sections: 7
+
+training:
+  n_frequencies: 6
+  hidden_dim: 128
+  n_layers: 8
+  n_epochs: 20000
+  batch_size: 2000
+  lr: 0.001
+  weight_decay: 0.00001
+  lr_schedule: "cosine"
+  lambda_pde_init: 0.01
+  lambda_pde_final: 1.0
+  val_split: 0.1
+  val_interval: 500
+  device: "auto"
+  t_span: [0.0, 200.0]
+  dt_eval: 0.5
+  extra:          # 仅供 trainer 使用
+    n_nodes_loop: 120
+    sample_stride: 20
+    n_sim_runs: 8
+    lambda_periodic: 0.1
+
+checkpoint:
+  save_dir: "checkpoints"
+  best_metric: "val_rmse"
+  best_mode: "min"
+  periodic_interval: 500
+  keep_last_n: 3
+  resume: true

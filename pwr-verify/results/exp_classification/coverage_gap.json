@@ -1,0 +1,18 @@
+{
+  "uncovered_residuals": [
+    "r_coolant_axial"
+  ],
+  "untested_sensors": [
+    "P_elec",
+    "P_rcp",
+    "P_sg",
+    "T_f",
+    "T_f_top"
+  ],
+  "coverage_by_domain": {
+    "core": 0.4782608695652174,
+    "secondary_loop": 0.17391304347826086,
+    "primary_loop": 0.43478260869565216,
+    "steam_generator": 0.08695652173913043
+  }
+}

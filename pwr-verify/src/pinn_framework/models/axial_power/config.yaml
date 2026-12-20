@@ -1,0 +1,70 @@
+# ============================================================
+# AxialPowerPINN Configuration
+# ============================================================
+# Output: ΔF_z(z,t) — deviation from ideal cosine axial power shape
+# Domain: reactor core axial direction z in [0, H]
+#
+# v2: Trained on simulator data with real Xe/I dynamics.
+#     Physics loss couples Delta_F_z to Xe-135/I-135 via tilt constraint.
+# ============================================================
+
+model:
+  name: "axial_power_pinn"
+  description: "1D轴向功率分布PINN — 检测氙振荡/控制棒失配"
+  pde_name: "Axial Flux Shape Deviation with Xe/I Physics"
+  pde_latex: "F_z(z,t) = F_z^{\\cos}(z) + \\Delta F_z(z,t; \\rho_{ext}, T_f, T_m)"
+  domain: "堆芯轴向"
+  stage: "一回路 — 堆芯中子物理"
+
+physics:
+  H: 4.0                 # 堆芯高度 [m]
+  H_ext: 4.2             # 外推高度 [m]
+
+  # Normalization ranges
+  rho_nominal: 0.0       # pcm, centered at 0
+  rho_range: 200.0       # pcm (±200 pcm)
+  T_f_nominal: 900.0     # K
+  T_f_range: 50.0        # K (±50K)
+  T_m_nominal: 583.0     # K
+  T_m_range: 30.0        # K (±30K)
+
+  # Xe/I physics parameters
+  Xe_nominal: 1.0        # Normalized Xe-135 at equilibrium
+  Xe_range: 0.3          # ±30% deviation range
+  I_nominal: 1.0         # Normalized I-135 at equilibrium
+  I_range: 0.3           # ±30% deviation range
+  lambda_Xe: 2.09e-5     # Xe-135 decay constant [1/s]
+  alpha_tilt: 0.15        # Axial tilt sensitivity to Xe imbalance [dimensionless]
+
+training:
+  n_frequencies: 6
+  hidden_dim: 128
+  n_layers: 6
+  n_epochs: 5000
+  batch_size: 1024
+  lr: 0.001
+  weight_decay: 0.00001
+  lr_schedule: "cosine"
+  lambda_pde_init: 0.01
+  lambda_pde_final: 0.5
+  val_split: 0.1
+  val_interval: 200
+  device: "auto"
+
+  # Data generation from simulator
+  n_z_points: 80
+  sample_stride: 10      # Sample every N-th timestep from simulator
+  t_span: [0.0, 3600.0]  # 1 hour (captures Xe dynamics timescale)
+  dt_eval: 0.5
+
+  extra:
+    n_z_points: 80
+    sample_stride: 10
+
+checkpoint:
+  save_dir: "checkpoints"
+  best_metric: "val_rmse"
+  best_mode: "min"
+  periodic_interval: 200
+  keep_last_n: 3
+  resume: true

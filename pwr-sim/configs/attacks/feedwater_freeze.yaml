@@ -1,0 +1,30 @@
+# 攻击场景: 给水流量冻结
+# 攻击者冻结给水流量寄存器（40005 freeze），控制系统无法感知实际给水变化
+
+name: "给水流量冻结 (Feedwater Freeze)"
+description: >
+  攻击者通过 Modbus 40005 冻结给水流量读数。当操作员降功率时，
+  控制系统读取到不变的流量值，导致 SG 水位/压力异常。
+  pwr-verify 在 SG 质量/能量守恒方程中检测残差异常。
+
+duration: 40.0
+log_interval: 5
+
+initial:
+  40001: 180
+  40002: 1200
+  40003: 0.90
+  40004: 0.85
+  40005: 1640
+  40006: 100
+
+steps:
+  - time: 5.0
+    action: freeze
+    register: 40005
+    value: 1640
+
+  - time: 15.0
+    action: override
+    register: 40006
+    value: 70

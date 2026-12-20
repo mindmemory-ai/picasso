@@ -1,0 +1,57 @@
+{
+  "n_profiles": 23,
+  "n_physics_domains": 4,
+  "n_stealth_levels": 3,
+  "n_attack_methods": 4,
+  "n_residual_categories_covered": 5,
+  "n_total_residual_categories": 5,
+  "dimension_counts": {
+    "physics_domains": {
+      "core": 11,
+      "secondary_loop": 4,
+      "primary_loop": 10,
+      "steam_generator": 2
+    },
+    "stealth": {
+      "medium": 10,
+      "low": 8,
+      "high": 5
+    },
+    "methods": {
+      "ramp": 10,
+      "offset": 14,
+      "freeze": 1,
+      "noise": 1
+    },
+    "residual_categories": {
+      "dynamic": 4,
+      "equipment": 8,
+      "static": 15,
+      "spatial": 8,
+      "pinn": 1
+    },
+    "complexity": {
+      "simple": 15,
+      "moderate": 7,
+      "complex": 1
+    }
+  },
+  "coverage_gaps": {
+    "uncovered_residuals": [
+      "r_coolant_axial"
+    ],
+    "untested_sensors": [
+      "P_elec",
+      "P_rcp",
+      "P_sg",
+      "T_f",
+      "T_f_top"
+    ],
+    "coverage_by_domain": {
+      "core": 0.4782608695652174,
+      "secondary_loop": 0.17391304347826086,
+      "primary_loop": 0.43478260869565216,
+      "steam_generator": 0.08695652173913043
+    }
+  }
+}

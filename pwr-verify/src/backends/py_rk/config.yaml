@@ -1,0 +1,96 @@
+# PyRK Backend Configuration
+# Maps PWRSolver DataFrame columns to canonical state vector keys.
+# PWRSolver already uses the canonical names — this config is mostly 1:1.
+
+name: "py_rk"
+description: "Lumped-parameter PWR ODE solver (point kinetics + TH)"
+
+# Layer-1 mappings: DataFrame column -> canonical sv key
+# With optional scale/offset for unit conversion (none needed here)
+mappings:
+  # Core thermal-hydraulics
+  - sv_key: "time"
+    source: "time"
+  - sv_key: "P_th"
+    source: "P_th"
+  - sv_key: "T_f"
+    source: "T_f"
+  - sv_key: "T_m"
+    source: "T_m"
+  - sv_key: "T_in"
+    source: "T_in"
+  - sv_key: "T_out"
+    source: "T_out"
+  - sv_key: "mdot_M"
+    source: "mdot_M"
+  - sv_key: "mdot_steam"
+    source: "mdot_steam"
+  - sv_key: "mdot_fw"
+    source: "mdot_fw"
+  - sv_key: "P_elec"
+    source: "P_elec"
+
+  # Steam Generator
+  - sv_key: "P_sg"
+    source: "P_sg"
+  - sv_key: "T_sat"
+    source: "T_sat"
+
+  # Reactivity
+  - sv_key: "rho_ext"
+    source: "rho_ext"
+
+  # Pressurizer
+  - sv_key: "P_rcp"
+    source: "P_rcp"
+  - sv_key: "T_l"
+    source: "T_l"
+  - sv_key: "M_l"
+    source: "M_l"
+  - sv_key: "L_pzr"
+    source: "L_pzr"
+
+  # Xenon
+  - sv_key: "I_135"
+    source: "I_135"
+  - sv_key: "Xe_135"
+    source: "Xe_135"
+
+  # Spatial — axial core
+  - sv_key: "T_f_bottom"
+    source: "T_f_bottom"
+  - sv_key: "T_f_mid"
+    source: "T_f_mid"
+  - sv_key: "T_f_top"
+    source: "T_f_top"
+  - sv_key: "T_m_bottom"
+    source: "T_m_bottom"
+  - sv_key: "T_m_mid"
+    source: "T_m_mid"
+  - sv_key: "T_m_top"
+    source: "T_m_top"
+
+  # Spatial — loop temperatures
+  - sv_key: "T_hot_leg"
+    source: "T_hot_leg"
+  - sv_key: "T_cold_leg"
+    source: "T_cold_leg"
+
+  # Spatial — pressure cascade
+  - sv_key: "P_pump_discharge"
+    source: "P_pump_discharge"
+  - sv_key: "P_pump_suction"
+    source: "P_pump_suction"
+  - sv_key: "P_core_inlet"
+    source: "P_core_inlet"
+  - sv_key: "P_core_outlet"
+    source: "P_core_outlet"
+  - sv_key: "P_sg_inlet"
+    source: "P_sg_inlet"
+
+  # Equipment
+  - sv_key: "pump_head"
+    source: "pump_head"
+
+# No derived functions needed — PWRSolver provides all keys directly
+derived_functions: {}

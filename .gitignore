@@ -1,0 +1,73 @@
+# Claude AI configuration and data
+.claude/
+CLAUDE.md
+
+# Agent (Claude Code) auto-memory and generated planning documents
+memory/
+MEMORY.md
+.superpowers/
+superpowers/
+
+# Internal documents (design notes, Q&A)
+internal_docs/
+
+# Cloned reference repos / external data (not for deployment)
+src/simulator/pyrk/
+pwr-verify/src/simulator/pyrk/
+pwr-verify/data/
+pwr-sim/reference/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Conda / virtualenv
+.conda/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Output data (large)
+*.h5
+*.hdf5
+*.csv.gz
+
+# Model training artifacts (metrics & config snapshots produced during training)
+metrics_history.json
+train_config.json
+
+# Dashboard state
+nohup.out
+*.pth
+.dashboard.log
+
+# LaTeX build artifacts
+paper/
+paper/main.aux
+paper/main.bbl
+paper/main.blg
+paper/main.log
+paper/main.out
+paper/main.run.xml
+paper/main-blx.bib
+
+# Documents and internal notes (not for publication)
+references/
+internal_docs/
+docs/
+ppt/
+
+# Stray files (pip `package==x.y.z` shell-expansion leftovers)
+=*

@@ -1,0 +1,31 @@
+# 攻击场景: 蒸汽压力协同篡改
+# 攻击者篡改蒸汽压力读数（30005 offset -0.8MPa），伪造正常假象
+
+name: "蒸汽压力协同篡改 (Steam Pressure Spoof)"
+description: >
+  攻击者在给水流量被冻结的同时，将蒸汽压力读数（30005）篡改为
+  低于实际值 0.8MPa，试图使"低蒸汽产量"与"低给水"看起来自洽。
+  pwr-verify 通过多维残差联合判定可检测这种协同欺骗。
+
+duration: 30.0
+log_interval: 5
+
+initial:
+  40001: 180
+  40002: 1200
+  40003: 0.90
+  40004: 0.85
+  40005: 1640
+  40006: 100
+
+steps:
+  # 冻结给水流量（控制变量攻击）
+  - time: 5.0
+    action: freeze
+    register: 40005
+
+  # 同时篡改蒸汽压力读数（监视变量攻击）
+  - time: 5.0
+    action: offset
+    register: 30005
+    bias: -0.8

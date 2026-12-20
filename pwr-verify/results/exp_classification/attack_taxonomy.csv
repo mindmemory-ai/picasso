@@ -1,0 +1,24 @@
+profile,n_sensors,attacked_sensors,methods,stealth,physics_domain,attack_target,residual_categories,n_expected_residuals,expected_residuals,complexity
+freeze_T_m,1,['T_m'],ramp,medium,core,temperature,dynamic+equipment+static,8,"['r_U_sg', 'r_core', 'r_dTf_dt', 'r_dTm_dt', 'r_equil', 'r_sg', 'r_sg_steam', 'r_turb']",simple
+offset_steam_flow,1,['mdot_steam'],offset,low,secondary_loop,flow,equipment+static,3,"['r_mass', 'r_sg_steam', 'r_valve']",simple
+ramp_power_down,1,['P_th'],ramp,medium,core,power,dynamic+static,4,"['r_cool', 'r_core', 'r_dTf_dt', 'r_equil']",simple
+coordinated_sg_mask,3,"['L_sg', 'T_out', 'mdot_fw']",freeze+offset+ramp,high,multi:primary_loop+steam_generator,multi:flow+level+temperature,static,2,"['r_cool', 'r_mass']",moderate
+coordinated_power_mask,3,"['P_th', 'T_m', 'T_out']",ramp,high,multi:core+primary_loop,multi:power+temperature,dynamic+equipment+static,7,"['r_U_sg', 'r_cool', 'r_core', 'r_dTf_dt', 'r_dTm_dt', 'r_equil', 'r_sg']",moderate
+noise_injection,1,['mdot_steam'],noise,low,secondary_loop,flow,static,2,"['r_mass', 'r_sg_steam']",simple
+reverse_T_flow,2,"['T_in', 'T_out']",offset,low,primary_loop,temperature,spatial+static,2,"['r_T_mono', 'r_cool']",moderate
+flat_axial,1,['T_f_mid'],ramp,high,core,temperature,spatial,1,['r_T_axial'],simple
+pump_curve_violation,2,"['P_pump_discharge', 'mdot_M']",offset+ramp,medium,primary_loop,multi:flow+pressure,equipment+static,2,"['r_cool', 'r_pump']",moderate
+sg_fouling,1,['T_m'],ramp,medium,core,temperature,equipment+static,3,"['r_U_sg', 'r_core', 'r_sg']",simple
+sg_pressure_tamper,1,['T_sat'],offset,medium,steam_generator,temperature,static,1,['r_sg_saturation'],simple
+reactivity_injection,1,['rho_ext'],offset,high,core,reactivity,static,1,['r_reactivity_balance'],simple
+spatial_reshape,1,['T_f_bottom'],offset,medium,core,temperature,spatial,1,['r_fuel_cosine'],simple
+subcooling_violation,1,['T_m'],offset,medium,core,temperature,static,1,['r_subcooling'],simple
+pressure_cascade_violation,2,"['P_pump_discharge', 'P_pump_suction']",offset,low,primary_loop,pressure,spatial,1,['r_P_cascade'],moderate
+flow_reversal,1,['mdot_M'],ramp,low,primary_loop,flow,spatial+static,2,"['r_cool', 'r_mdot_dir']",simple
+transport_delay_violation,2,"['T_in', 'T_out']",offset,low,primary_loop,temperature,spatial,1,['r_transport'],moderate
+leg_consistency_violation,2,"['T_cold_leg', 'T_hot_leg']",offset,low,primary_loop,temperature,spatial,1,['r_leg_consistency'],moderate
+valve_characteristic_violation,1,['mdot_steam'],ramp,medium,secondary_loop,flow,equipment+static,3,"['r_mass', 'r_sg_steam', 'r_valve']",simple
+causal_violation,1,['P_th'],ramp,medium,core,power,dynamic,3,"['r_causal', 'r_dTf_dt', 'r_dTm_dt']",simple
+pump_head_violation,1,['pump_head'],offset,low,primary_loop,pressure,equipment,1,['r_pump_head'],simple
+pinn_spatial_tamper,1,['T_m'],offset,medium,core,temperature,pinn,1,['r_pinn_spatial_tamper'],simple
+coordinated_multisystem,6,"['P_pump_discharge', 'T_cold_leg', 'T_hot_leg', 'T_m', 'mdot_steam', 'pump_head']",offset,high,multi:core+primary_loop+secondary_loop,multi:flow+pressure+temperature,equipment+spatial+static,8,"['r_P_cascade', 'r_core', 'r_equil', 'r_leg_consistency', 'r_mass', 'r_pump_head', 'r_subcooling', 'r_valve']",complex

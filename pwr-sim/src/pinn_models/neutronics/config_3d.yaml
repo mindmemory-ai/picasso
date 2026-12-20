@@ -1,0 +1,53 @@
+# 3D Two-Group Neutronics PINN Configuration
+# Phase 1 Stage B: smoke-test pipeline validation
+
+model:
+  name: "neutronics_3d_2g"
+  description: "3D two-group neutron diffusion — bare homogeneous cylinder"
+  pde_name: "diffusion_3d_2g"
+  domain: "cylinder"
+  stage: "B"
+
+physics:
+  input_dim: 3         # (x, y, z)
+  output_dim: 8        # [φ_fast, φ_thermal, C1..C6]
+  n_precursors: 6
+
+training:
+  hidden_dim: 128
+  n_layers: 6
+  n_frequencies: 8
+  fourier_sigma: 1.0
+  activation: "silu"
+
+  # Collocation points (smoke test — reduced from formal 16384 / 1024)
+  n_collocation: 4096
+  n_boundary: 512
+  n_data: 0             # pure PDE for smoke test
+
+  # Optimization
+  n_epochs: 100         # smoke test; formal training uses 5000+
+  batch_size: 2048
+  lr: 1e-3
+  weight_decay: 1e-5
+  lr_schedule: "cosine"
+  lr_schedule_params:
+    T_max: 100
+    eta_min: 1e-6
+
+  # Loss weights
+  lambda_pde: 1.0
+  lambda_bc: 10.0
+  lambda_data: 0.1
+
+  device: "auto"
+  use_amp: true
+  val_interval: 20
+
+checkpoint:
+  save_dir: "~/picasso_expriments/models/neutronics_3d_2g"
+  best_metric: "val_loss"
+  best_mode: "min"
+  periodic_interval: 50
+  keep_last_n: 3
+  resume: true

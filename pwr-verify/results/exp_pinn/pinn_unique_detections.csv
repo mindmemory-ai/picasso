@@ -1,0 +1,2 @@
+profile,description,attacked_sensors
+pinn_spatial_tamper,局部空间温度异常：单独篡改冷却剂中部测温点T_m +80K，保持进出口温度不变，PINN检测违背PDE预测的局部尖峰,['T_m']

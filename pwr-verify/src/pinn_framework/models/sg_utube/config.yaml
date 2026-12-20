@@ -1,0 +1,53 @@
+# SGUtubePINN Configuration
+# Output: (T_p, T_s)(x,t) — primary and secondary temperatures along U-tube
+
+model:
+  name: "sg_utube_pinn"
+  description: "SG U型管逆流传热PINN — 检测局部积垢/流动异常"
+  pde_name: "SG U-Tube Counter-Flow Heat Transfer"
+  pde_latex: "\\dot{m}_p c_{p,p}\\frac{dT_p}{dx} = -U(x)\\pi D_i (T_p - T_s)"
+  domain: "蒸汽发生器U型管"
+  stage: "二回路 — SG一次侧向二次侧传热"
+
+physics:
+  L_tube: 20.0          # U型管总长 [m]
+  D_i: 0.017            # 管内径 [m]
+  D_o: 0.019            # 管外径 [m]
+  mdot_tube: 1.8         # 单管一次侧流量 [kg/s] (18000/10000)
+  cp_p: 5400.0          # 一次侧比热 [J/(kg·K)]
+  U_boiling: 11000.0    # 沸腾区总传热系数 [W/(m²·K)]
+  U_single: 5000.0      # 单相区总传热系数 [W/(m²·K)]
+  T_p_offset: 560.0     # 一次侧温度偏置 [K]
+  T_p_scale: 20.0       # 一次侧温度缩放 [K]
+  T_s_offset: 520.0     # 二次侧温度偏置 [K]
+  T_s_scale: 20.0       # 二次侧温度缩放 [K]
+
+training:
+  n_frequencies: 6
+  hidden_dim: 128
+  n_layers: 8
+  n_epochs: 15000
+  batch_size: 1000
+  lr: 0.001
+  weight_decay: 0.00001
+  lr_schedule: "cosine"
+  lambda_pde_init: 0.1
+  lambda_pde_final: 1.0
+  val_split: 0.1
+  val_interval: 500
+  device: "auto"
+  t_span: [0.0, 60.0]
+  dt_eval: 0.5
+  extra:
+    n_nodes: 60
+    sample_stride: 2
+    n_sim_runs: 5
+    lambda_bc: 5.0
+
+checkpoint:
+  save_dir: "checkpoints"
+  best_metric: "val_rmse"
+  best_mode: "min"
+  periodic_interval: 500
+  keep_last_n: 3
+  resume: true

@@ -1,0 +1,35 @@
+# PWR-SIM Default Configuration — 100% FP Steady-State
+#
+# Scenario overrides live in configs/scenarios/.
+
+simulation:
+  dt: 0.1               # [s] time step size
+  max_time: 3600.0      # [s] maximum simulation duration
+  convergence_tol: 1.0e-4  # relative convergence tolerance for fixed-point iteration
+  abs_tol: 0.5          # [K] absolute temperature convergence tolerance
+  relax: 0.7            # under-relaxation factor ω (0.5 for severe transients)
+  max_iter: 5           # maximum fixed-point iterations per timestep
+
+geometry:
+  core_nx: 32           # radial grid points (x)
+  core_ny: 32           # radial grid points (y)
+  core_nz: 30           # axial grid points (z)
+  active_height: 3.66   # [m] active fuel height
+  pellet_radius: 0.0041 # [m] fuel pellet radius
+
+initial_conditions:
+  rod_position: 180     # [steps] control rod insertion (0=withdrawn, 228=inserted)
+  boron_ppm: 1200.0     # [ppm] boron concentration
+  pump_speed: 0.90      # [fraction] primary pump speed
+  valve_opening: 0.85   # [fraction] turbine inlet valve opening
+  feedwater_flow: 1640.0 # [kg/s] feedwater mass flow
+  power_setpoint: 100.0  # [%FP] power setpoint
+
+modbus:
+  host: "0.0.0.0"
+  port: 5020
+
+output:
+  format: "csv"          # csv | jsonl
+  path: "outputs/"
+  snapshot_interval: 1   # write every N timesteps

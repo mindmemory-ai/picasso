@@ -1,0 +1,57 @@
+# 2D Axisymmetric Transient Heat Conduction PINN Configuration
+# Phase 2 Stage: smoke-test pipeline validation
+
+model:
+  name: "heat_conduction_2d_transient"
+  description: "2D axisymmetric fuel rod transient heat conduction — Fourier equation with ∂/∂t"
+  pde_name: "heat_conduction"
+  domain: "rectangle_2d_time"
+  stage: "smoke"
+
+physics:
+  input_dim: 3         # (r, z, t)
+  output_dim: 1        # T_F
+  T_max: 10.0          # smoke test time domain [s]
+
+training:
+  hidden_dim: 64
+  n_layers: 4
+  n_frequencies: 6
+  fourier_sigma: 1.0
+  n_time_freq: 4
+  activation: "silu"
+
+  # Collocation (smoke test)
+  n_collocation: 2048
+  n_boundary: 256       # per boundary type (wall/axis/top/bottom), split equally
+  n_ic: 256             # initial condition points
+  n_val: 512
+
+  # Optimization
+  n_epochs: 100
+  lr: 0.001
+  weight_decay: 0.00001
+  lr_schedule: "cosine"
+  lr_schedule_params:
+    T_max: 100
+    eta_min: 0.000001
+
+  # Loss weights
+  lambda_pde: 1.0
+  lambda_bc: 100.0      # high weight to enforce T=T_clad at boundary
+  lambda_ic: 50.0        # initial condition weight
+  lambda_data: 0.0
+
+  device: "auto"
+  use_amp: true
+  val_interval: 20
+  log_interval: 5
+  metrics_dump_interval: 50
+
+checkpoint:
+  save_dir: "~/picasso_expriments/models/heat_conduction_2d"
+  best_metric: "val_loss"
+  best_mode: "min"
+  periodic_interval: 50
+  keep_last_n: 3
+  resume: true

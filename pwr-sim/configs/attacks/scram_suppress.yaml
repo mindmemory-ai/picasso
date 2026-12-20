@@ -1,0 +1,30 @@
+# 攻击场景: SCRAM 抑制
+# 攻击者冻结控制棒位置寄存器（40001 freeze），阻止 SCRAM 落棒
+
+name: "SCRAM 抑制 (SCRAM Suppress)"
+description: >
+  操作员触发 SCRAM（线圈 00005），但攻击者冻结了 Modbus 40001
+  （控制棒位置），控制棒保持在高功率位置不落下。物理后果：
+  中子通量不衰减，堆芯持续高功率运行。pwr-verify 可检测
+  反应性平衡残差 + 中子通量-功率因果矛盾。
+
+duration: 20.0
+log_interval: 2
+
+initial:
+  40001: 180
+  40002: 1200
+  40003: 0.90
+  40004: 0.85
+  40005: 1640
+  40006: 100
+
+steps:
+  # 冻结控制棒位置
+  - time: 2.0
+    action: freeze
+    register: 40001
+
+  # 触发 SCRAM（但因冻结而无效）
+  - time: 3.0
+    action: scram

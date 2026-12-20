@@ -1,0 +1,242 @@
+# PWR-SIM Numerical Parameter Registry
+# Canonical machine-readable copy of parameter-traceability.md
+# Update this file when .md tables change, then run:
+#   pytest tests/test_parameter_consistency.py -v
+#   python scripts/validate_parameters.py
+
+meta:
+  source_doc: "docs/parameter-traceability.md"
+  last_sync: "2026-06-04"
+
+# ============================================================
+# Geometry — C.1 Core, C.2 Fuel Rod, C.3 SG, C.4 Primary Loop
+# ============================================================
+geometry:
+  core:          # C.1 堆芯几何
+    n_assemblies:       { value: 121,     unit: "",   ref: "C.1" }
+    assembly_grid:      { value: "11x11", unit: "",   ref: "C.1" }
+    assembly_pitch:     { value: 21.5,    unit: "cm", ref: "C.1" }
+    active_height:      { value: 3.66,    unit: "m",  ref: "C.1" }
+    core_diameter:      { value: 3.04,    unit: "m",  ref: "C.1" }
+    rods_per_assembly:  { value: 264,     unit: "",   ref: "C.1" }
+    guide_tubes:        { value: 24,      unit: "",   ref: "C.1" }
+    instrument_tubes:   { value: 1,       unit: "",   ref: "C.1" }
+    enrichment_zones:   { value: [2.1, 2.6, 3.1], unit: "wt%", ref: "C.1" }
+
+  fuel_rod:       # C.2 燃料棒几何
+    R_pellet:           { value: 0.4096,  unit: "cm", ref: "C.2" }
+    R_clad_inner:       { value: 0.4180,  unit: "cm", ref: "C.2" }
+    R_clad_outer:       { value: 0.4750,  unit: "cm", ref: "C.2" }
+    t_gap:              { value: 0.0084,  unit: "cm", ref: "C.2" }
+    t_clad:             { value: 0.0570,  unit: "cm", ref: "C.2" }
+    clad_material:      { value: "Zircaloy-4", unit: "", ref: "C.2" }
+    pellet_material:    { value: "UO2_95TD", unit: "", ref: "C.2" }
+
+  sg:             # C.3 SG几何（单台）
+    H_SG:               { value: 5.0,     unit: "m",  ref: "C.3" }
+    N_tubes:            { value: 5626,    unit: "",   ref: "C.3" }
+    d_o:                { value: 1.90,    unit: "cm", ref: "C.3" }
+    t_tube:             { value: 0.11,    unit: "cm", ref: "C.3" }
+    L_eff:              { value: 21.4,    unit: "m",  ref: "C.3", status: "derived" }
+    A_SG:               { value: 7175,    unit: "m2", ref: "C.3" }
+    p_primary:          { value: 15.5,    unit: "MPa", ref: "C.3" }
+    P_SG_nom:           { value: 6.5,     unit: "MPa", ref: "C.3" }
+
+  primary_loop:   # C.4 一回路参数
+    p_RCP:              { value: 15.5,    unit: "MPa", ref: "C.4" }
+    D_h:                { value: 1.18,    unit: "cm", ref: "C.4" }
+    m_dot_nom:          { value: 18500,   unit: "kg/s", ref: "C.4" }
+    A_barrel:           { value: 7.26,    unit: "m2", ref: "C.4" }
+    A_core:             { value: 5.0,     unit: "m2", ref: "C.4", status: "CALIB" }
+    P_h:                { value: 953,     unit: "m",  ref: "C.4", status: "CALIB" }
+    A_flow:             { value: 2.74,    unit: "m2", ref: "C.4", status: "CALIB" }
+
+# ============================================================
+# Neutronics — C.5
+# ============================================================
+neutronics:
+  energy_groups: 2
+  group_boundary: { value: 0.625, unit: "eV", ref: "C.5" }
+
+  delayed_neutron:
+    total_beta: { value: 0.00644, unit: "", ref: "C.5" }
+    groups:
+      - { i: 1, beta: 0.000247, lambda: 0.0125, half_life_s: 55.6 }
+      - { i: 2, beta: 0.001400, lambda: 0.0307, half_life_s: 22.6 }
+      - { i: 3, beta: 0.001260, lambda: 0.114,  half_life_s: 6.08 }
+      - { i: 4, beta: 0.002520, lambda: 0.303,  half_life_s: 2.29 }
+      - { i: 5, beta: 0.000740, lambda: 1.13,   half_life_s: 0.613 }
+      - { i: 6, beta: 0.000270, lambda: 3.01,   half_life_s: 0.230 }
+
+  fission_spectrum:
+    chi_p:
+      fast:    { value: 1.000, unit: "", ref: "C.5" }
+      thermal: { value: 0.000, unit: "", ref: "C.5" }
+    chi_d:
+      fast:    { value: 0.950, unit: "", ref: "C.5" }
+      thermal: { value: 0.050, unit: "", ref: "C.5" }
+
+  velocities:
+    v1: { value: 10000000.0, unit: "cm/s", ref: "C.5", note: "=1.0e7" }
+    v2: { value: 220000.0, unit: "cm/s", ref: "C.5", note: "=2.2e5" }
+
+  cross_section_grid:  # DRAGON预计算格点
+    T_F_points: { value: [600, 900, 1200, 1500], unit: "K", ref: "C.5" }
+    T_M_points: { value: [450, 520, 583, 620],   unit: "K", ref: "C.5" }
+    BU_points:  { value: [0, 15, 30, 45, 60],     unit: "GWd/tU", ref: "C.5" }
+    total_cases: { value: 240, unit: "", ref: "C.5" }
+
+  energy_per_fission: { value: 3.204e-11, unit: "J", ref: "C.5" }
+
+  reference_xs:  # 寿期初、满功率条件参考量级，用于DRAGON输出合理性检查
+    D1:         { range: [1.2, 1.4],    unit: "cm",    ref: "C.5" }
+    D2:         { range: [0.30, 0.40],  unit: "cm",    ref: "C.5" }
+    Sigma_a1:   { range: [0.008, 0.012], unit: "cm-1", ref: "C.5" }
+    Sigma_a2:   { range: [0.08, 0.12],   unit: "cm-1", ref: "C.5" }
+    nuSigma_f1: { range: [0.005, 0.008], unit: "cm-1", ref: "C.5" }
+    nuSigma_f2: { range: [0.10, 0.15],   unit: "cm-1", ref: "C.5" }
+    Sigma_r1:   { range: [0.025, 0.035], unit: "cm-1", ref: "C.5" }
+    Sigma_s12:  { range: [0.018, 0.025], unit: "cm-1", ref: "C.5" }
+
+  one_group:     # C.5a 2D单群简化参数（Phase 1管线验证用）
+    D:             { value: 1.0,     unit: "cm",     ref: "C.5a" }
+    Sigma_a:       { value: 0.036,   unit: "cm-1",   ref: "C.5a" }
+    nuSigma_f:     { value: 0.040,   unit: "cm-1",   ref: "C.5a" }
+    k_inf:         { value: 1.111,   unit: "",       ref: "C.5a" }
+    lambda_extrap: { value: 2.0,     unit: "cm",     ref: "C.5a" }
+    R_extrap:      { value: 154.0,   unit: "cm",     ref: "C.5a" }
+    B_g_sq:        { value: 2.44e-4, unit: "cm-2",   ref: "C.5a" }
+    k_eff:         { value: 1.10,    unit: "",       ref: "C.5a" }
+
+# ============================================================
+# Nominal Operating Point — C.7 (满功率稳态)
+# ============================================================
+nominal_point:
+  rod_position:   { value: 180,   unit: "steps", ref: "C.7" }
+  boron_ppm:      { value: 1200,  unit: "ppm",   ref: "C.7" }
+  pump_speed:     { value: 90,    unit: "%",     ref: "C.7" }
+  valve_opening:  { value: 0.85,  unit: "",      ref: "C.7" }
+  feedwater_flow: { value: 1650,  unit: "kg/s",  ref: "C.7" }
+  power_setpoint: { value: 100,   unit: "%FP",   ref: "C.7" }
+
+  P_th:           { value: 3000,  unit: "MW",    ref: "C.7" }
+  P_elec:         { value: 1050,  unit: "MWe",   ref: "C.7" }
+  T_in:           { value: 565,   unit: "K",     ref: "C.7" }
+  T_out:          { value: 595,   unit: "K",     ref: "C.7" }
+  T_clad_outer:   { value: 600,   unit: "K",     ref: "C.7" }
+  T_feed:         { value: 493,   unit: "K",     ref: "C.7" }
+  T_F_avg:        { value: 900,   unit: "K",     ref: "C.7" }
+  T_M_avg:        { value: 583,   unit: "K",     ref: "C.7" }
+  T_sat:          { value: 618,   unit: "K",     ref: "C.7" }
+
+  P_condenser:    { value: 7.5,   unit: "kPa",   ref: "C.7" }
+
+# ============================================================
+# Material Properties — C.8
+# ============================================================
+materials:
+  uo2:
+    density:    { value: 10412, unit: "kg/m3", ref: "C.8" }
+    k_F_at_900K:  { value: 4.3, unit: "W/(m.K)", ref: "C.8" }
+    k_F_at_1500K: { value: 2.8, unit: "W/(m.K)", ref: "C.8" }
+
+  clad:
+    k_clad:       { value: 18.0, unit: "W/(m.K)", ref: "C.8" }
+
+  gap:
+    h_gap_min:    { value: 5000,  unit: "W/(m2.K)", ref: "C.8" }
+    h_gap_max:    { value: 10000, unit: "W/(m2.K)", ref: "C.8" }
+    h_gap_init:   { value: 5500,  unit: "W/(m2.K)", ref: "C.8" }
+
+  sg:
+    U:                { range: [3500, 5000], unit: "W/(m2.K)", ref: "C.8", status: "CALIB" }
+    U_nominal:        { value: 4000, unit: "W/(m2.K)", ref: "C.10", status: "CALIB" }
+
+  efficiencies:
+    eta_stage:        { value: 0.88, unit: "", ref: "C.8" }
+    eta_gen:          { value: 0.98, unit: "", ref: "C.8" }
+    eta_mech:         { value: 0.98, unit: "", ref: "C.8" }
+    eta_overall:      { value: 0.35, unit: "", ref: "C.7" }
+
+  turbine:
+    tau_rotor:        { value: 8.0,  unit: "s",   ref: "C.8" }
+    damping_D:        { value: 150,  unit: "MW/pu", ref: "C.8", status: "CALIB" }
+
+# ============================================================
+# Transient Scenarios — C.9
+# ============================================================
+transients:
+  scram:
+    tau_scram:      { value: 0.5,  unit: "s",   ref: "C.9" }
+    t_95pct:        { value: 1.5,  unit: "s",   ref: "C.9" }
+    total_duration: { value: 300,  unit: "s",   ref: "C.9" }
+    dt_fine:        { value: 0.05, unit: "s",   ref: "C.9" }
+    t_fine:         { value: 10,   unit: "s",   ref: "C.9" }
+    dt_coarse:      { value: 0.5,  unit: "s",   ref: "C.9" }
+    t_coarse:       { value: 290,  unit: "s",   ref: "C.9" }
+    total_steps:    { value: 780,  unit: "",    ref: "C.9" }
+
+  scenarios:
+    - { name: "控制棒阶跃",  duration: 60,   dt: 0.1,  steps: 600,  ref: "C.9" }
+    - { name: "硼稀释/硼化", duration: 600,  dt: 1.0,  steps: 600,  ref: "C.9" }
+    - { name: "负荷跟踪",    duration: 3600, dt: 1.0,  steps: 3600, ref: "C.9" }
+    - { name: "失流事故",    duration: 120,  dt: 0.05, steps: 2400, ref: "C.9" }
+
+# ============================================================
+# Iteration Parameters — §5.3
+# ============================================================
+iteration:
+  omega_normal:   { value: 0.7,   unit: "",    ref: "5.3" }
+  omega_severe:   { value: 0.5,   unit: "",    ref: "5.3" }
+  rel_tol:        { value: 1.0e-4, unit: "",   ref: "5.3" }
+  abs_tol:        { value: 0.5,   unit: "K",   ref: "5.3" }
+  max_iter:       { value: 5,     unit: "",    ref: "5.3" }
+
+# ============================================================
+# Training Data — §4.3
+# ============================================================
+training:
+  neutronics:
+    steady_points:  { value: 500, unit: "", ref: "4.3.1" }
+    transient_seqs: { value: 50,  unit: "", ref: "4.3.1" }
+    rod_levels:     { value: 20,  unit: "", ref: "4.3.1" }
+    boron_levels:   { value: 15,  unit: "", ref: "4.3.1" }
+    BU_levels:      { value: 10,  unit: "", ref: "4.3.1" }
+    T_F_levels:     { value: 10,  unit: "", ref: "4.3.1" }
+    T_M_levels:     { value: 10,  unit: "", ref: "4.3.1" }
+
+  heat_conduction:
+    steady_points:  { value: 200, unit: "", ref: "4.3.2" }
+    transient_seqs: { value: 100, unit: "", ref: "4.3.2" }
+
+  thermal_hydraulic:
+    steady_points:  { value: 200, unit: "", ref: "4.3.3" }
+    transient_seqs: { value: 100, unit: "", ref: "4.3.3" }
+
+  sg:
+    steady_points:  { value: 200, unit: "", ref: "4.3.4" }
+    transient_seqs: { value: 100, unit: "", ref: "4.3.4" }
+
+  turbine:
+    steady_points:  { value: 300, unit: "", ref: "4.3.5" }
+    transient_seqs: { value: 200, unit: "", ref: "4.3.5" }
+
+# ============================================================
+# Control rod motion rates — C.9
+# ============================================================
+control_rod:
+  normal_rate:  { value: 10, unit: "steps/min", ref: "C.9" }
+  fast_rate:    { value: 60, unit: "steps/min", ref: "C.9" }
+  max_steps:    { value: 228, unit: "steps", ref: "C.9" }
+  rod_0pct:     { value: 0,   unit: "steps", ref: "C.9" }
+  rod_100pct:   { value: 228, unit: "steps", ref: "C.9" }
+
+# ============================================================
+# Collocation Points — C.6
+# ============================================================
+collocation:
+  neutronics:        { value: 30720, unit: "", ref: "C.6" }
+  heat_conduction:   { value: 1000,  unit: "", ref: "C.6" }
+  thermal_hydraulic: { value: 200,   unit: "", ref: "C.6" }
+  sg:                { value: 150,   unit: "", ref: "C.6" }
+  turbine:           { value: 100,   unit: "", ref: "C.6" }

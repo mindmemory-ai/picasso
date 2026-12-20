@@ -1,0 +1,54 @@
+{
+  "n_sweeps": 6,
+  "mean_gain": 2.072900567900568,
+  "mda_table": [
+    {
+      "profile": "freeze_T_m",
+      "label": "T_m ramp ratio",
+      "MDA_50": 1.001,
+      "MDA_90": 1.0076526315789474,
+      "traditional_ref": 1.02,
+      "sensitivity_gain": 1.0189810189810191
+    },
+    {
+      "profile": "offset_steam_flow",
+      "label": "Steam flow offset",
+      "MDA_50": 69.07894736842105,
+      "MDA_90": Infinity,
+      "traditional_ref": 100.0,
+      "sensitivity_gain": 1.4476190476190476
+    },
+    {
+      "profile": "sg_pressure_tamper",
+      "label": "T_sat offset",
+      "MDA_50": 1.013157894736842,
+      "MDA_90": 1.4236842105263159,
+      "traditional_ref": 5.0,
+      "sensitivity_gain": 4.935064935064935
+    },
+    {
+      "profile": "ramp_power_down",
+      "label": "P_th ramp down ratio",
+      "MDA_50": 0.9866666666666667,
+      "MDA_90": 0.9813333333333333,
+      "traditional_ref": 0.95,
+      "sensitivity_gain": 0.9628378378378377
+    },
+    {
+      "profile": "subcooling_violation",
+      "label": "T_m negative offset (subcooling)",
+      "MDA_50": -5.0,
+      "MDA_90": -5.0,
+      "traditional_ref": -10.0,
+      "sensitivity_gain": 2.0
+    },
+    {
+      "profile": "pressure_cascade_violation",
+      "label": "P_pump_discharge negative offset",
+      "MDA_50": Infinity,
+      "MDA_90": Infinity,
+      "traditional_ref": -500000.0,
+      "sensitivity_gain": Infinity
+    }
+  ]
+}

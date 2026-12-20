@@ -1,0 +1,19 @@
+{
+  "n_profiles": 23,
+  "n_engines": 5,
+  "full_detection_mean": 0.869047619047619,
+  "unique_detection_count": {
+    "static": 18,
+    "dynamic": 9,
+    "spatial": 8,
+    "equipment": 9,
+    "pinn": 23
+  },
+  "miss_rate_increase": {
+    "static": 54.3560606060606,
+    "dynamic": 12.5,
+    "spatial": 28.030303030303028,
+    "equipment": 9.659090909090908,
+    "pinn": 6.818181818181818
+  }
+}

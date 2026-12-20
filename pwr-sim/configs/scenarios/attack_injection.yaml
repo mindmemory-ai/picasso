@@ -1,0 +1,39 @@
+# Attack Injection — Feedwater Flow Freeze + Recovery
+#
+# Attack timeline:
+# t=0-10s:   normal operation
+# t=10-20s:  feedwater_flow frozen (Modbus 40005→freeze)
+#             → SG level drops → steam production drops → P_elec drops
+# t=20-60s:  attack cleared, system recovers
+
+simulation:
+  dt: 0.1
+  max_time: 60.0
+  convergence_tol: 1.0e-4
+  abs_tol: 0.5
+  relax: 0.7
+  max_iter: 5
+
+geometry:
+  core_nx: 32
+  core_ny: 32
+  core_nz: 30
+  active_height: 3.66
+  pellet_radius: 0.0041
+
+initial_conditions:
+  rod_position: 180
+  boron_ppm: 1200.0
+  pump_speed: 0.90
+  valve_opening: 0.85
+  feedwater_flow: 1850.0
+  power_setpoint: 100.0
+
+modbus:
+  host: "0.0.0.0"
+  port: 5020
+
+output:
+  format: "csv"
+  path: "outputs/"
+  snapshot_interval: 1

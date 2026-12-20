@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Simulation outputs
+outputs/
+
+# ONNX models (large binaries)
+models/*.onnx
+
+# Checkpoints
+checkpoints/
+
+# Dashboard
+nohup.out
+
+# Superpowers artifacts
+.superpowers/

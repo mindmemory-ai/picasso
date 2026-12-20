@@ -1,0 +1,9 @@
+numpy>=1.26.0
+scipy>=1.12.0
+pandas>=2.2.0
+casadi>=3.6.0
+dash>=2.14.0
+dash-daq>=0.5.0
+plotly>=5.18.0
+pymodbus>=3.5.0
+torch>=2.0.0

@@ -1,0 +1,55 @@
+# 2D Single-Group Neutronics PINN Configuration
+# Phase 1 Stage A (P1-15): pipeline validation
+
+model:
+  name: "neutronics_2d_1g"
+  description: "2D single-group neutron diffusion — bare homogeneous cylinder"
+  pde_name: "diffusion_2d"
+  domain: "disk"
+  stage: "A"
+
+physics:
+  # Parameters loaded from configs/parameters.yaml C.5a at runtime
+  # D: 1.0 cm, Sigma_a: 0.036 cm-1, nuSigma_f: 0.040 cm-1, k_eff: 1.104
+  # R_extrap: 154.0 cm
+  input_dim: 2        # (x, y)
+  output_dim: 1       # φ
+
+training:
+  hidden_dim: 128
+  n_layers: 6
+  n_frequencies: 8
+  fourier_sigma: 0.5
+  activation: "silu"
+
+  # Collocation points
+  n_collocation: 4096       # interior PDE points
+  n_boundary: 200           # boundary points at r = R_extrap
+  n_data: 0                 # no data anchors for pipeline validation (pure PDE)
+
+  # Optimization
+  n_epochs: 100             # smoke test; full training uses 5000+
+  batch_size: 2048
+  lr: 0.001
+  weight_decay: 0.00001
+  lr_schedule: "cosine"
+  lr_schedule_params:
+    T_max: 100
+    eta_min: 0.000001
+
+  # Loss weights
+  lambda_pde: 1.0           # PDE residual weight
+  lambda_bc: 10.0           # boundary condition weight (higher to enforce φ=0 at boundary)
+  lambda_data: 0.1          # data anchor weight (when used)
+
+  device: "auto"
+  val_split: 0.1
+  val_interval: 20
+
+checkpoint:
+  save_dir: "checkpoints/neutronics_2d_1g"
+  best_metric: "val_loss"
+  best_mode: "min"
+  periodic_interval: 500
+  keep_last_n: 3
+  resume: false

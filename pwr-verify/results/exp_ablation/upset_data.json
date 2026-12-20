@@ -1,0 +1,79 @@
+{
+  "causal_violation": [
+    "dynamic"
+  ],
+  "coordinated_multisystem": [
+    "static",
+    "spatial",
+    "equipment"
+  ],
+  "coordinated_power_mask": [
+    "static",
+    "dynamic"
+  ],
+  "coordinated_sg_mask": [
+    "static"
+  ],
+  "flat_axial": [
+    "spatial"
+  ],
+  "flow_reversal": [
+    "static",
+    "spatial"
+  ],
+  "freeze_T_m": [
+    "static",
+    "dynamic",
+    "equipment"
+  ],
+  "leg_consistency_violation": [
+    "spatial"
+  ],
+  "noise_injection": [
+    "static"
+  ],
+  "offset_steam_flow": [
+    "static"
+  ],
+  "pinn_spatial_tamper": [
+    "pinn"
+  ],
+  "pressure_cascade_violation": [
+    "spatial"
+  ],
+  "pump_curve_violation": [
+    "static",
+    "equipment"
+  ],
+  "pump_head_violation": [
+    "equipment"
+  ],
+  "ramp_power_down": [
+    "static",
+    "dynamic"
+  ],
+  "reactivity_injection": [
+    "static"
+  ],
+  "reverse_T_flow": [
+    "static",
+    "spatial"
+  ],
+  "sg_fouling": [
+    "static",
+    "equipment"
+  ],
+  "sg_pressure_tamper": [
+    "static"
+  ],
+  "spatial_reshape": [
+    "spatial"
+  ],
+  "subcooling_violation": [
+    "static"
+  ],
+  "transport_delay_violation": [],
+  "valve_characteristic_violation": [
+    "static"
+  ]
+}

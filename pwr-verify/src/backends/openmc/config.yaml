@@ -1,0 +1,55 @@
+# OpenMC Backend Configuration
+# Maps parsed statepoint HDF5 data to canonical state vector keys.
+# OpenMC provides neutron field data (flux, power), not thermal-hydraulic keys.
+
+name: "openmc"
+description: "Monte Carlo neutron transport — 3D flux/power for PINN training"
+
+# OpenMC provides neutron physics keys only (offline, not real-time)
+# Thermal-hydraulic keys are NOT available → residual gating auto-disables them
+mappings:
+  # Neutron/Reactivity
+  - sv_key: "P_th"
+    source: "derived:compute_total_power"
+    params: {total_power_mw: 2775}
+  - sv_key: "rho_ext"
+    source: "derived:compute_keff_deviation"
+    fallback: 0.0
+
+  # Xenon (neutron field inferred — approximate)
+  - sv_key: "Xe_135"
+    source: "derived:compute_xe_equilibrium"
+    fallback: 1.0
+  - sv_key: "I_135"
+    source: "I_135"
+    fallback: 1.0
+
+  # Spatial — axial power (from fission mesh tally)
+  - sv_key: "T_f_bottom"
+    source: "T_f_bottom"
+    fallback: 765.0
+  - sv_key: "T_f_mid"
+    source: "derived:compute_fuel_temp_mid"
+    params: {T_f_nom: 900, peaking_factor: 1.5}
+    fallback: 1035.0
+  - sv_key: "T_f_top"
+    source: "T_f_top"
+    fallback: 765.0
+
+  # Core physics metadata
+  - sv_key: "time"
+    source: "time"
+    fallback: 0.0
+
+# Derived functions for complex OpenMC-to-canonical conversions
+derived_functions:
+  compute_total_power: "backends.openmc.extractors:compute_total_power"
+  compute_keff_deviation: "backends.openmc.extractors:compute_keff_deviation"
+  compute_xe_equilibrium: "backends.openmc.extractors:compute_xe_equilibrium"
+  compute_fuel_temp_mid: "backends.openmc.extractors:compute_fuel_temp_mid"
+
+# Metadata for UI display
+ui:
+  icon: "⚛"
+  color: "#7b1fa2"
+  warning: "离线模式 — 需要先运行Monte Carlo模拟生成数据"

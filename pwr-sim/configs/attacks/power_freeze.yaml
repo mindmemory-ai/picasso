@@ -1,0 +1,31 @@
+# 攻击场景: 功率读数冻结
+# 攻击者冻结热功率传感器读数（30001 freeze），隐藏实际功率变化
+
+name: "功率读数冻结 (Power Freeze)"
+description: >
+  攻击者冻结 Modbus 30001（P_th）读数。实际功率已因控制棒
+  提升而上升，但监控系统看到的功率值不变，造成"一切正常"的
+  假象。pwr-verify 通过能量守恒残差检测物理不一致。
+
+duration: 30.0
+log_interval: 5
+
+initial:
+  40001: 180
+  40002: 1200
+  40003: 0.90
+  40004: 0.85
+  40005: 1640
+  40006: 100
+
+steps:
+  # 先做一个正常的控制棒提升（制造功率变化）
+  - time: 5.0
+    action: override
+    register: 40001
+    value: 120    # 提升 60 步
+
+  # 同时冻结功率读数
+  - time: 5.0
+    action: freeze
+    register: 30001   # 功率读数冻结在名义值

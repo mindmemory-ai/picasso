@@ -1,0 +1,7 @@
+profile,label,MDA_50,MDA_90,traditional_ref,sensitivity_gain
+freeze_T_m,T_m ramp ratio,1.001,1.0076526315789474,1.02,1.0189810189810191
+offset_steam_flow,Steam flow offset,69.07894736842105,inf,100.0,1.4476190476190476
+sg_pressure_tamper,T_sat offset,1.013157894736842,1.4236842105263159,5.0,4.935064935064935
+ramp_power_down,P_th ramp down ratio,0.9866666666666667,0.9813333333333333,0.95,0.9628378378378377
+subcooling_violation,T_m negative offset (subcooling),-5.0,-5.0,-10.0,2.0
+pressure_cascade_violation,P_pump_discharge negative offset,inf,inf,-500000.0,inf

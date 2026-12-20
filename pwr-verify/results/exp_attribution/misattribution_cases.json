@@ -1,0 +1,112 @@
+[
+  {
+    "profile": "coordinated_sg_mask",
+    "true_sensors": [
+      "L_sg",
+      "T_out",
+      "mdot_fw"
+    ],
+    "predicted_top3": [
+      "mdot_M",
+      "mdot_fw"
+    ],
+    "n_active_alarms": 2,
+    "active_alarms": [
+      "r_cool",
+      "r_mass"
+    ],
+    "expected_residuals": [
+      "r_cool",
+      "r_mass"
+    ],
+    "fired_expected": [
+      "r_mass",
+      "r_cool"
+    ],
+    "missed_expected": [],
+    "hit_top1": false,
+    "hit_top3": true,
+    "hit_top5": true,
+    "top_results": [
+      {
+        "sensor": "mdot_M",
+        "confidence": 0.4,
+        "matched_residuals": [
+          "r_cool"
+        ]
+      },
+      {
+        "sensor": "mdot_fw",
+        "confidence": 0.4453124999999987,
+        "matched_residuals": [
+          "r_mass"
+        ]
+      }
+    ]
+  },
+  {
+    "profile": "sg_pressure_tamper",
+    "true_sensors": [
+      "T_sat"
+    ],
+    "predicted_top3": [
+      "P_sg"
+    ],
+    "n_active_alarms": 1,
+    "active_alarms": [
+      "r_sg_saturation"
+    ],
+    "expected_residuals": [
+      "r_sg_saturation"
+    ],
+    "fired_expected": [
+      "r_sg_saturation"
+    ],
+    "missed_expected": [],
+    "hit_top1": false,
+    "hit_top3": false,
+    "hit_top5": false,
+    "top_results": [
+      {
+        "sensor": "P_sg",
+        "confidence": 1.0,
+        "matched_residuals": [
+          "r_sg_saturation"
+        ]
+      }
+    ]
+  },
+  {
+    "profile": "transport_delay_violation",
+    "true_sensors": [
+      "T_in",
+      "T_out"
+    ],
+    "predicted_top3": [
+      "mdot_M"
+    ],
+    "n_active_alarms": 1,
+    "active_alarms": [
+      "r_cool"
+    ],
+    "expected_residuals": [
+      "r_transport"
+    ],
+    "fired_expected": [],
+    "missed_expected": [
+      "r_transport"
+    ],
+    "hit_top1": false,
+    "hit_top3": false,
+    "hit_top5": false,
+    "top_results": [
+      {
+        "sensor": "mdot_M",
+        "confidence": 0.4,
+        "matched_residuals": [
+          "r_cool"
+        ]
+      }
+    ]
+  }
+]
