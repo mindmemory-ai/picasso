@@ -53,6 +53,9 @@ nohup.out
 *.pth
 .dashboard.log
 
+# Experiment run logs
+.exp_logs/
+
 # LaTeX build artifacts
 paper/
 paper/main.aux
