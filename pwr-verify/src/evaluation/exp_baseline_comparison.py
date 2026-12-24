@@ -24,26 +24,14 @@ from sklearn.decomposition import PCA
 from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
 
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/simulator')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/engine')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/attacks')
+from common import results_dir, StatefulEngineEvaluator
 
 from pwr_sim import PWRSolver, recompute_spatial_columns
-from residual_engine import ResidualEngine, PhysicsParams
-from dynamic_response import DynamicResponseEngine
-from spatial_coupling import SpatialCouplingEngine
-from equipment import EquipmentEngine
-try:
-    from pinn_engine import pinn_engine
-    PINN_AVAILABLE = True
-except Exception:
-    PINN_AVAILABLE = False
 from injector import AttackInjector
 
 SEED = 42
 np.random.seed(SEED)
-OUT_DIR = '/mnt/d/workspace/picasso/results/exp_baseline'
-os.makedirs(OUT_DIR, exist_ok=True)
+OUT_DIR = results_dir('exp_baseline')
 
 SENSOR_COLS = ['P_th', 'T_f', 'T_m', 'T_in', 'T_out', 'mdot_M',
                'mdot_steam', 'mdot_fw', 'P_elec', 'P_rcp',
@@ -246,36 +234,14 @@ class IForestDetector:
 # ================================================================
 
 def evaluate_picasso(df, attack_start, expected_residuals):
-    """Evaluate Picasso detection on a DataFrame."""
-    residuals, epsilons, alarms = {}, {}, {}
-    prev_sv = None
+    """Evaluate Picasso detection on a DataFrame.
 
-    n = len(df)
-    STRIDE = 4
-    for i in range(1, n, STRIDE):
-        sv = {col: float(df.iloc[i][col]) for col in df.columns}
-        dt_val = float(df.iloc[i]['time'] - df.iloc[max(0, i-STRIDE)]['time'])
-        prev = {col: float(df.iloc[max(0, i-STRIDE)][col]) for col in df.columns}
-
-        eng = ResidualEngine()
-        r, e, a = eng.evaluate(sv)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-
-        dyn_eng = DynamicResponseEngine()
-        r, e, a = dyn_eng.evaluate(sv, prev, dt_val)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-
-        spat_eng = SpatialCouplingEngine()
-        r, e, a = spat_eng.evaluate(sv)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-
-        equip_eng = EquipmentEngine()
-        r, e, a = equip_eng.evaluate(sv)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-
-        if PINN_AVAILABLE:
-            r, e, a = pinn_engine.evaluate(sv)
-            residuals.update(r); epsilons.update(e); alarms.update(a)
+    Uses a single stateful evaluator so the dynamic / spatial / equipment
+    engines accumulate their ring-buffer history through the whole run; the
+    detection verdict is read at the final timestep.
+    """
+    ev = StatefulEngineEvaluator()
+    residuals, epsilons, alarms = ev.run_df(df)
 
     active_alarms = set(k for k, v in alarms.items() if v and isinstance(v, bool))
     detected = set(expected_residuals) & active_alarms
@@ -437,55 +403,30 @@ def run():
                 pca_fp += 1
     pca_fpr = pca_fp / n_samples
 
-    # IForest FPR
+    # IForest FPR — sample the same grid as CUSUM/PCA (stride step_samples)
+    # so the denominator n_samples is consistent with the number of points
+    # actually evaluated.
     iforest_det = IForestDetector(window_size=50, contamination=0.05)
     iforest_det.fit(clean_df, t_end=5.0)
     iforest_fp = 0
     if iforest_det.fitted:
-        buf = []
-        for i in range(step_samples, len(clean_df)):
+        for i in range(step_samples, len(clean_df), step_samples):
             sv = {col: float(clean_df.iloc[i][col]) for col in clean_df.columns}
             if iforest_det.update(sv):
                 iforest_fp += 1
     iforest_fpr = iforest_fp / max(n_samples, 1)
 
-    # Picasso FPR — evaluate all 5 engines on clean (pre-attack) steady-state data
+    # Picasso FPR — evaluate all 5 engines (stateful) on clean steady-state data
     picasso_fp = 0
     STRIDE = 4
     n_fpr_samples = 0
+    ev = StatefulEngineEvaluator()
     for i in range(STRIDE, len(clean_df), STRIDE):
         n_fpr_samples += 1
         sv = {col: float(clean_df.iloc[i][col]) for col in clean_df.columns}
         dt_val = float(clean_df.iloc[i]['time'] - clean_df.iloc[max(0, i-STRIDE)]['time'])
-        prev = {col: float(clean_df.iloc[max(0, i-STRIDE)][col]) for col in clean_df.columns}
-
-        any_alarm = False
-        # Static engine
-        r, e, a = ResidualEngine().evaluate(sv)
-        if any(v for v in a.values() if isinstance(v, bool)):
-            any_alarm = True
-        # Dynamic engine
-        if not any_alarm:
-            r, e, a = DynamicResponseEngine().evaluate(sv, prev, dt_val)
-            if any(v for v in a.values() if isinstance(v, bool)):
-                any_alarm = True
-        # Spatial engine
-        if not any_alarm:
-            r, e, a = SpatialCouplingEngine().evaluate(sv)
-            if any(v for v in a.values() if isinstance(v, bool)):
-                any_alarm = True
-        # Equipment engine
-        if not any_alarm:
-            r, e, a = EquipmentEngine().evaluate(sv)
-            if any(v for v in a.values() if isinstance(v, bool)):
-                any_alarm = True
-        # PINN engine
-        if not any_alarm and PINN_AVAILABLE:
-            r, e, a = pinn_engine.evaluate(sv)
-            if any(v for v in a.values() if isinstance(v, bool)):
-                any_alarm = True
-
-        if any_alarm:
+        _, _, alarms = ev.step(sv, dt_val)
+        if any(v for v in alarms.values() if isinstance(v, bool)):
             picasso_fp += 1
 
     picasso_fpr = picasso_fp / max(n_fpr_samples, 1)

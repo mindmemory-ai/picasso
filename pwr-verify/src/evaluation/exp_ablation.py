@@ -14,27 +14,14 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from collections import defaultdict
 
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/simulator')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/engine')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/attacks')
+from common import results_dir, StatefulEngineEvaluator, PINN_AVAILABLE
 
 from pwr_sim import PWRSolver, recompute_spatial_columns
-from residual_engine import ResidualEngine, PhysicsParams
-from dynamic_response import DynamicResponseEngine
-from spatial_coupling import SpatialCouplingEngine
-from equipment import EquipmentEngine
-try:
-    from pinn_engine import pinn_engine
-    PINN_AVAILABLE = True
-except Exception:
-    PINN_AVAILABLE = False
-from attribution import ALL_RESIDUALS
 from injector import AttackInjector
 
 SEED = 42
 np.random.seed(SEED)
-OUT_DIR = '/mnt/d/workspace/picasso/results/exp_ablation'
-os.makedirs(OUT_DIR, exist_ok=True)
+OUT_DIR = results_dir('exp_ablation')
 
 # ---- engine set definitions ----
 ENGINE_SETS = {
@@ -64,39 +51,12 @@ ENGINE_RESIDUAL_MAP = {
 }
 
 
-def evaluate_engine_subset(sv, prev_sv, dt, active_engines):
-    """Evaluate only the specified subset of engines."""
-    residuals, epsilons, alarms = {}, {}, {}
-
-    if 'static' in active_engines:
-        eng = ResidualEngine()
-        r, e, a = eng.evaluate(sv)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    if 'dynamic' in active_engines:
-        eng = DynamicResponseEngine()
-        r, e, a = eng.evaluate(sv, prev_sv, dt)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    if 'spatial' in active_engines:
-        eng = SpatialCouplingEngine()
-        r, e, a = eng.evaluate(sv)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    if 'equipment' in active_engines:
-        eng = EquipmentEngine()
-        r, e, a = eng.evaluate(sv)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    if 'pinn' in active_engines and PINN_AVAILABLE:
-        r, e, a = pinn_engine.evaluate(sv)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    return residuals, epsilons, alarms
-
-
 def run_one_config(engine_set_name, active_engines, solver, injector):
-    """Evaluate one engine configuration against all profiles."""
+    """Evaluate one engine configuration against all profiles.
+
+    Each profile uses a single stateful evaluator so the engine ring buffers
+    are warmed up through the timeline before the verdict at t=20s.
+    """
     print(f"  [{engine_set_name}] ", end='', flush=True)
     clean_df = solver.simulate(t_span=(0, 30), dt=0.01)
     results = {}
@@ -109,27 +69,12 @@ def run_one_config(engine_set_name, active_engines, solver, injector):
         attacked_cols = {a.sensor for a in profile.actions}
         tainted = recompute_spatial_columns(tainted, skip_cols=attacked_cols)
 
-        STRIDE = 4
         idx_end = int(20.0 / 0.01)
         if idx_end >= len(tainted):
             idx_end = len(tainted) - 1
 
-        # Build engine state
-        prev_sv = None
-        sv, residuals, alarms = {}, {}, {}
-        for i in range(1, idx_end + 1, STRIDE):
-            sv = {col: float(tainted.iloc[i][col]) for col in tainted.columns}
-            dt = float(tainted.iloc[i]['time'] - tainted.iloc[i - STRIDE]['time'])
-            prev = {col: float(tainted.iloc[i - STRIDE][col]) for col in tainted.columns}
-            residuals, _, alarms = evaluate_engine_subset(sv, prev, dt, active_engines)
-
-        # Final evaluation at t=20
-        idx_exact = int(20.0 / 0.01)
-        if idx_exact >= len(tainted):
-            idx_exact = len(tainted) - 1
-        sv = {col: float(tainted.iloc[idx_exact][col]) for col in tainted.columns}
-        prev = {col: float(tainted.iloc[max(0, idx_exact - 1)][col]) for col in tainted.columns}
-        residuals, _, alarms = evaluate_engine_subset(sv, prev, 0.01, active_engines)
+        ev = StatefulEngineEvaluator(active=active_engines)
+        residuals, _, alarms = ev.run_df(tainted, end_idx=idx_end)
 
         active_alarms = set(k for k, v in alarms.items() if v)
         expected = set(profile.expected_residuals)

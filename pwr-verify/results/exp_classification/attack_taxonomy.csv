@@ -22,3 +22,7 @@ causal_violation,1,['P_th'],ramp,medium,core,power,dynamic,3,"['r_causal', 'r_dT
 pump_head_violation,1,['pump_head'],offset,low,primary_loop,pressure,equipment,1,['r_pump_head'],simple
 pinn_spatial_tamper,1,['T_m'],offset,medium,core,temperature,pinn,1,['r_pinn_spatial_tamper'],simple
 coordinated_multisystem,6,"['P_pump_discharge', 'T_cold_leg', 'T_hot_leg', 'T_m', 'mdot_steam', 'pump_head']",offset,high,multi:core+primary_loop+secondary_loop,multi:flow+pressure+temperature,equipment+spatial+static,8,"['r_P_cascade', 'r_core', 'r_equil', 'r_leg_consistency', 'r_mass', 'r_pump_head', 'r_subcooling', 'r_valve']",complex
+pinn_fuel_overpower,1,['P_th'],ramp,medium,core,power,pinn,1,['r_pinn_fuel_radial'],simple
+pinn_cold_leg_anomaly,1,['T_cold_leg'],offset,medium,primary_loop,temperature,pinn,1,['r_pinn_loop_th'],simple
+pinn_loop_hot_spot,1,['T_hot_leg'],offset,medium,primary_loop,temperature,pinn,1,['r_pinn_loop_th'],simple
+pinn_sg_fouling,1,['T_sat'],offset,medium,steam_generator,temperature,pinn,1,['r_pinn_sg_utube'],simple

@@ -1,27 +1,28 @@
 {
-  "n_sensors": 24,
-  "n_residuals": 26,
-  "n_edges": 63,
-  "mvc_size": 18,
-  "greedy_cover_size": 11,
+  "n_sensors": 29,
+  "n_residuals": 33,
+  "n_edges": 84,
+  "mvc_size": 24,
+  "greedy_cover_size": 12,
   "greedy_cover": [
     "T_m",
-    "P_pump_discharge",
     "mdot_steam",
-    "T_out",
+    "P_pump_discharge",
+    "Xe_135",
     "P_th",
-    "rho_ext",
-    "T_m_mid",
-    "P_sg",
+    "T_in",
+    "P_rcp",
+    "T_sat",
+    "T_m_top",
+    "M_l",
     "T_f_bottom",
-    "T_cold_leg",
-    "P_rcp"
+    "T_hot_leg"
   ],
   "must_compromise_sensors": [
+    "P_th",
     "mdot_steam",
-    "P_rcp",
-    "rho_ext"
+    "P_rcp"
   ],
-  "avg_sensor_degree": 2.625,
+  "avg_sensor_degree": 2.896551724137931,
   "unique_coverage_total": 3
 }

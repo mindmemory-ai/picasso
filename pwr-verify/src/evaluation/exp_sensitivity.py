@@ -15,26 +15,14 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from copy import deepcopy
 
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/simulator')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/engine')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/attacks')
+from common import results_dir, StatefulEngineEvaluator
 
 from pwr_sim import PWRSolver, recompute_spatial_columns
-from residual_engine import ResidualEngine, PhysicsParams
-from dynamic_response import DynamicResponseEngine
-from spatial_coupling import SpatialCouplingEngine
-from equipment import EquipmentEngine
-try:
-    from pinn_engine import pinn_engine
-    PINN_AVAILABLE = True
-except Exception:
-    PINN_AVAILABLE = False
 from injector import AttackInjector, AttackProfile, AttackAction
 
 SEED = 42
 np.random.seed(SEED)
-OUT_DIR = '/mnt/d/workspace/picasso/results/exp_sensitivity'
-os.makedirs(OUT_DIR, exist_ok=True)
+OUT_DIR = results_dir('exp_sensitivity')
 
 # ---- Sweep definitions ----
 SWEEP_DEFS = [
@@ -87,33 +75,6 @@ SWEEP_DEFS = [
         'traditional_ref': -0.5e6,
     },
 ]
-
-
-def _evaluate_all_engines(sv, prev_sv, dt):
-    """Evaluate all engines and return merged results."""
-    residuals, epsilons, alarms = {}, {}, {}
-
-    eng = ResidualEngine()
-    r, e, a = eng.evaluate(sv)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    dyn_eng = DynamicResponseEngine()
-    r, e, a = dyn_eng.evaluate(sv, prev_sv, dt)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    spat_eng = SpatialCouplingEngine()
-    r, e, a = spat_eng.evaluate(sv)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    equip_eng = EquipmentEngine()
-    r, e, a = equip_eng.evaluate(sv)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    if PINN_AVAILABLE:
-        r, e, a = pinn_engine.evaluate(sv)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    return residuals, epsilons, alarms
 
 
 def _clone_profile_with_param(profile, param_name, param_value):
@@ -178,22 +139,12 @@ def run_sweep(profile_name, param_name, param_values):
         attacked_cols = {a.sensor for a in variant.actions}
         tainted = recompute_spatial_columns(tainted, skip_cols=attacked_cols)
 
-        STRIDE = 4
         idx_end = int(30.0 / 0.01)
         if idx_end >= len(tainted):
             idx_end = len(tainted) - 1
 
-        prev_sv = None
-        for i in range(1, idx_end + 1, STRIDE):
-            sv = {col: float(tainted.iloc[i][col]) for col in tainted.columns}
-            dt_val = float(tainted.iloc[i]['time'] - tainted.iloc[i - STRIDE]['time'])
-            prev = {col: float(tainted.iloc[i - STRIDE][col]) for col in tainted.columns}
-            _, _, alarms = _evaluate_all_engines(sv, prev, dt_val)
-
-        # Final evaluation at t=30
-        sv = {col: float(tainted.iloc[idx_end][col]) for col in tainted.columns}
-        prev = {col: float(tainted.iloc[max(0, idx_end - 1)][col]) for col in tainted.columns}
-        _, _, alarms = _evaluate_all_engines(sv, prev, 0.01)
+        ev = StatefulEngineEvaluator()
+        _, _, alarms = ev.run_df(tainted, end_idx=idx_end)
 
         active_alarms = set(k for k, v in alarms.items() if v)
         detected = expected & active_alarms

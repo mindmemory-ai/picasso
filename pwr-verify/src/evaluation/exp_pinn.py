@@ -15,10 +15,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import torch
 
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/simulator')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/engine')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/attacks')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src')
+from common import results_dir, src_path
 
 from pwr_sim import PWRSolver, recompute_spatial_columns
 from injector import AttackInjector
@@ -29,11 +26,11 @@ from pinn_framework.models.coolant.model import CoolantPINN
 SEED = 42
 np.random.seed(SEED)
 torch.manual_seed(SEED)
-OUT_DIR = '/mnt/d/workspace/picasso/results/exp_pinn'
-os.makedirs(OUT_DIR, exist_ok=True)
+OUT_DIR = results_dir('exp_pinn')
 
 # Load PINN model
-CHECKPOINT_PATH = '/mnt/d/workspace/picasso/src/pinn_framework/models/coolant/checkpoints/best_model.pth'
+CHECKPOINT_PATH = os.path.join(src_path(), 'pinn_framework', 'models',
+                               'coolant', 'checkpoints', 'best_model.pth')
 
 
 def load_pinn():
@@ -43,15 +40,18 @@ def load_pinn():
         return None, None, None, None
 
     checkpoint = torch.load(CHECKPOINT_PATH, map_location='cpu', weights_only=False)
-    config = checkpoint['config']
-    H = config.get('H', 4.0)
-    t_max = config.get('t_max', 60.0)
+    # The coolant checkpoint does not embed its model config, so use the same
+    # architecture defaults as pinn_engine.py's coolant slot.
+    H = 4.0
+    t_max = 60.0
+    config = {'n_frequencies': 6, 'hidden_dim': 128, 'n_layers': 8,
+              'T_scale': (550.0, 350.0), 'H': H, 't_max': t_max}
 
     model = CoolantPINN(
         n_frequencies=config['n_frequencies'],
         hidden_dim=config['hidden_dim'],
         n_layers=config['n_layers'],
-        T_scale=config.get('T_scale', (550.0, 350.0)),
+        T_scale=config['T_scale'],
     )
     model.load_state_dict(checkpoint['model_state_dict'])
     model.eval()
@@ -71,9 +71,9 @@ def run():
 
     print(f"  Model loaded: H={H}m, t_max={t_max}s")
     checkpoint = torch.load(CHECKPOINT_PATH, map_location='cpu', weights_only=False)
-    metrics = checkpoint.get('training_metrics', {})
-    print(f"  Training metrics: loss={metrics.get('final_loss', '?')}, "
-          f"RMSE={metrics.get('rmse', '?')}K")
+    metrics = checkpoint.get('metrics', {})
+    print(f"  Training metrics: loss={metrics.get('loss_total', '?')}, "
+          f"RMSE={metrics.get('val_rmse', metrics.get('rmse', '?'))}K")
 
     solver = PWRSolver()
     injector = AttackInjector()
@@ -354,7 +354,7 @@ def run():
 
     # ---- Summary ----
     summary = {
-        'pinn_rmse': float(metrics.get('rmse', -1)),
+        'pinn_rmse': float(metrics.get('val_rmse', metrics.get('rmse', -1))),
         'old_sigma': old_sigma,
         'old_threshold': old_threshold,
         'old_epsilon': old_sigma * old_threshold,

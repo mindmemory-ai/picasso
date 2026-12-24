@@ -19,13 +19,12 @@ import matplotlib.pyplot as plt
 import networkx as nx
 from collections import defaultdict
 
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/engine')
+from common import results_dir
 from attribution import SIGNATURE_MATRIX
 
 SEED = 42
 np.random.seed(SEED)
-OUT_DIR = '/mnt/d/workspace/picasso/results/exp_evasion'
-os.makedirs(OUT_DIR, exist_ok=True)
+OUT_DIR = results_dir('exp_evasion')
 
 
 def build_bipartite_graph(signature_matrix, min_weight=0.5):

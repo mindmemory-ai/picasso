@@ -1,5 +1,5 @@
 {
-  "pinn_rmse": 0.02924260946168633,
+  "pinn_rmse": 6.5117995458516384,
   "old_sigma": 20.0,
   "old_threshold": 2.5,
   "old_epsilon": 50.0,
@@ -9,7 +9,7 @@
   "old_fpr": 0.0,
   "new_fpr": 0.0,
   "old_detection_count": 1,
-  "new_detection_count": 3,
+  "new_detection_count": 4,
   "n_pinn_profiles": 1,
   "pinn_profiles": [
     {
@@ -22,8 +22,8 @@
   ],
   "epsilon_reduction": "40%",
   "node_residuals": {
-    "z=0m": -0.0810546875,
-    "z=2m": 18.219563122175487,
-    "z=4m": 24.545128526211784
+    "z=0m": 0.6195068359375,
+    "z=2m": 11.925190252149036,
+    "z=4m": -0.660438645109366
   }
 }

@@ -17,66 +17,33 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/simulator')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/engine')
+from common import results_dir, StatefulEngineEvaluator
 
 from pwr_sim import PWRSolver, recompute_spatial_columns
-from residual_engine import ResidualEngine, PhysicsParams
-from dynamic_response import DynamicResponseEngine
-from spatial_coupling import SpatialCouplingEngine
-from equipment import EquipmentEngine
-try:
-    from pinn_engine import pinn_engine
-    PINN_AVAILABLE = True
-except Exception:
-    PINN_AVAILABLE = False
 
 SEED = 42
 np.random.seed(SEED)
-OUT_DIR = '/mnt/d/workspace/picasso/results/exp_robustness'
-os.makedirs(OUT_DIR, exist_ok=True)
-
-
-def _evaluate_all_engines(sv, prev_sv, dt):
-    residuals, epsilons, alarms = {}, {}, {}
-    eng = ResidualEngine()
-    r, e, a = eng.evaluate(sv)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    dyn_eng = DynamicResponseEngine()
-    r, e, a = dyn_eng.evaluate(sv, prev_sv, dt)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    spat_eng = SpatialCouplingEngine()
-    r, e, a = spat_eng.evaluate(sv)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    equip_eng = EquipmentEngine()
-    r, e, a = equip_eng.evaluate(sv)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    if PINN_AVAILABLE:
-        r, e, a = pinn_engine.evaluate(sv)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-
-    return residuals, epsilons, alarms
+OUT_DIR = results_dir('exp_robustness')
 
 
 def evaluate_dataframe_alarms(df, t_start=5.0):
-    """Evaluate all engines across a DataFrame, return alarm rates after t_start."""
+    """Evaluate all engines (stateful) across a DataFrame, return alarm rates.
+
+    A single stateful evaluator is stepped through the whole timeline so the
+    dynamic / spatial / equipment ring buffers warm up correctly.
+    """
     n = len(df)
     start_idx = int(t_start / 0.01) if t_start > 0 else 0
 
     all_alarms = {}
     alarms_per_step = np.zeros(n - start_idx, dtype=bool)
 
-    prev_sv = None
+    ev = StatefulEngineEvaluator()
     for i in range(1, n):
         row = df.iloc[i]
         sv = {col: float(row[col]) for col in df.columns}
         dt_val = float(df.iloc[i]['time'] - df.iloc[i-1]['time'])
-        prev = {col: float(df.iloc[i-1][col]) for col in df.columns}
-        _, _, alarms = _evaluate_all_engines(sv, prev, dt_val)
+        _, _, alarms = ev.step(sv, dt_val)
 
         if i >= start_idx:
             any_alarm = False
@@ -176,13 +143,12 @@ def run_transient_robustness():
     eps_ts = {rn: np.zeros(n - 1) for rn in residuals_ts.keys()}
     time_ts = np.zeros(n - 1)
 
-    prev_sv = None
+    ev = StatefulEngineEvaluator()
     for i in range(1, n):
         row = df_steady.iloc[i]
         sv = {col: float(row[col]) for col in df_steady.columns}
         dt_val = float(df_steady.iloc[i]['time'] - df_steady.iloc[i-1]['time'])
-        prev = {col: float(df_steady.iloc[i-1][col]) for col in df_steady.columns}
-        res, eps, _ = _evaluate_all_engines(sv, prev, dt_val)
+        res, eps, _ = ev.step(sv, dt_val)
         for rn in residuals_ts:
             residuals_ts[rn][i - 1] = res.get(rn, 0)
             eps_ts[rn][i - 1] = eps.get(rn, 0)
@@ -221,13 +187,12 @@ def run_transient_robustness():
         eps_step = {rn: np.zeros(n2 - 1) for rn in rn_list}
         alarm_step = {rn: np.zeros(n2 - 1, dtype=bool) for rn in rn_list}
 
-        prev_sv = None
+        ev2 = StatefulEngineEvaluator()
         for i in range(1, n2):
             row = df_transient.iloc[i]
             sv = {col: float(row[col]) for col in df_transient.columns}
             dt_val = float(df_transient.iloc[i]['time'] - df_transient.iloc[i-1]['time'])
-            prev = {col: float(df_transient.iloc[i-1][col]) for col in df_transient.columns}
-            res, eps, alarms = _evaluate_all_engines(sv, prev, dt_val)
+            res, eps, alarms = ev2.step(sv, dt_val)
             for rn in rn_list:
                 residual_step[rn][i - 1] = res.get(rn, 0)
                 eps_step[rn][i - 1] = eps.get(rn, 0)
@@ -262,7 +227,6 @@ def run_epsilon_scan(eps_multipliers=None):
 
     print(f"\n[4] Epsilon sensitivity scan ({len(eps_multipliers)} levels)...")
 
-    sys.path.insert(0, '/mnt/d/workspace/picasso/src/attacks')
     from injector import AttackInjector
 
     solver = PWRSolver()
@@ -274,6 +238,32 @@ def run_epsilon_scan(eps_multipliers=None):
     # Use first 8 profiles for epsilon scan
     test_profiles = profile_names[:8]
 
+    # Precompute per-profile (residual, epsilon) time series ONCE.  The engine
+    # output does not depend on the epsilon multiplier — only the threshold
+    # comparison ``eps * mult`` does — so re-running the full engine for every
+    # multiplier was a 10x waste.  We run each profile once and then apply all
+    # multipliers to the cached arrays.
+    profile_data = []
+    for pn in test_profiles:
+        profile = injector.get_profile(pn)
+        expected = set(profile.expected_residuals)
+        tainted = injector.apply(clean_df, pn)
+        attacked_cols = {a.sensor for a in profile.actions}
+        tainted = recompute_spatial_columns(tainted, skip_cols=attacked_cols)
+        attack_start = profile.actions[0].start_t if profile.actions else 10.0
+
+        n = len(tainted)
+        ev = StatefulEngineEvaluator()
+        res_list, eps_list, attack_mask = [], [], []
+        for i in range(1, n):
+            sv = {col: float(tainted.iloc[i][col]) for col in tainted.columns}
+            dt_val = float(tainted.iloc[i]['time'] - tainted.iloc[i-1]['time'])
+            res, eps, _ = ev.step(sv, dt_val)
+            res_list.append(res)
+            eps_list.append(eps)
+            attack_mask.append(float(tainted.iloc[i]['time']) >= attack_start)
+        profile_data.append((expected, res_list, eps_list, attack_mask))
+
     results = []
     for mult in eps_multipliers:
         tp_total = 0
@@ -281,26 +271,10 @@ def run_epsilon_scan(eps_multipliers=None):
         total_expected = 0
         total_not_expected = 0
 
-        for pn in test_profiles:
-            profile = injector.get_profile(pn)
-            expected = set(profile.expected_residuals)
-            tainted = injector.apply(clean_df, pn)
-            attacked_cols = {a.sensor for a in profile.actions}
-            tainted = recompute_spatial_columns(tainted, skip_cols=attacked_cols)
-            attack_start = profile.actions[0].start_t if profile.actions else 10.0
-
-            n = len(tainted)
-            prev_sv = None
-            for i in range(1, n):
-                sv = {col: float(tainted.iloc[i][col]) for col in tainted.columns}
-                dt_val = float(tainted.iloc[i]['time'] - tainted.iloc[i-1]['time'])
-                prev = {col: float(tainted.iloc[i-1][col]) for col in tainted.columns}
-                res, eps, _ = _evaluate_all_engines(sv, prev, dt_val)
-
-                is_attack = float(tainted.iloc[i]['time']) >= attack_start
+        for expected, res_list, eps_list, attack_mask in profile_data:
+            for res, eps, is_attack in zip(res_list, eps_list, attack_mask):
                 if not is_attack:
                     continue
-
                 for rn in res:
                     e_val = eps.get(rn, 0) * mult
                     is_alarm = res[rn] > e_val

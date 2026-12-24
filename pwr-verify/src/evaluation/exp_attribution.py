@@ -18,47 +18,15 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from collections import defaultdict
 
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/simulator')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/engine')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/attacks')
+from common import results_dir, StatefulEngineEvaluator
 
 from pwr_sim import PWRSolver, recompute_spatial_columns
-from residual_engine import ResidualEngine, PhysicsParams
-from dynamic_response import DynamicResponseEngine
-from spatial_coupling import SpatialCouplingEngine
-from equipment import EquipmentEngine
-try:
-    from pinn_engine import pinn_engine
-    PINN_AVAILABLE = True
-except Exception:
-    PINN_AVAILABLE = False
 from injector import AttackInjector
 from attribution import AttributionEngine, ALL_RESIDUALS, SIGNATURE_MATRIX
 
 SEED = 42
 np.random.seed(SEED)
-OUT_DIR = '/mnt/d/workspace/picasso/results/exp_attribution'
-os.makedirs(OUT_DIR, exist_ok=True)
-
-
-def _evaluate_all_engines(sv, prev_sv, dt):
-    residuals, epsilons, alarms = {}, {}, {}
-    eng = ResidualEngine()
-    r, e, a = eng.evaluate(sv)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-    dyn_eng = DynamicResponseEngine()
-    r, e, a = dyn_eng.evaluate(sv, prev_sv, dt)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-    spat_eng = SpatialCouplingEngine()
-    r, e, a = spat_eng.evaluate(sv)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-    equip_eng = EquipmentEngine()
-    r, e, a = equip_eng.evaluate(sv)
-    residuals.update(r); epsilons.update(e); alarms.update(a)
-    if PINN_AVAILABLE:
-        r, e, a = pinn_engine.evaluate(sv)
-        residuals.update(r); epsilons.update(e); alarms.update(a)
-    return residuals, epsilons, alarms
+OUT_DIR = results_dir('exp_attribution')
 
 
 def run():
@@ -103,23 +71,14 @@ def run():
         attacked_cols = {a.sensor for a in profile.actions}
         tainted = recompute_spatial_columns(tainted, skip_cols=attacked_cols)
 
-        # Evaluate engines through the full simulation to build state
-        STRIDE = 4
+        # Evaluate engines through the full simulation (stateful) and read
+        # the alarm state at the final timestep.
         idx_end = int(30.0 / 0.01)
         if idx_end >= len(tainted):
             idx_end = len(tainted) - 1
 
-        prev_sv = None
-        for i in range(1, idx_end + 1, STRIDE):
-            sv = {col: float(tainted.iloc[i][col]) for col in tainted.columns}
-            dt_val = float(tainted.iloc[i]['time'] - tainted.iloc[i - STRIDE]['time'])
-            prev = {col: float(tainted.iloc[i - STRIDE][col]) for col in tainted.columns}
-            _, _, _ = _evaluate_all_engines(sv, prev, dt_val)
-
-        # Final evaluation at end
-        sv = {col: float(tainted.iloc[idx_end][col]) for col in tainted.columns}
-        prev = {col: float(tainted.iloc[max(0, idx_end - 1)][col]) for col in tainted.columns}
-        residuals, epsilons, alarms = _evaluate_all_engines(sv, prev, 0.01)
+        ev = StatefulEngineEvaluator()
+        residuals, epsilons, alarms = ev.run_df(tainted, end_idx=idx_end)
 
         active_alarms = {k: v for k, v in alarms.items() if v and isinstance(v, bool)}
         n_active = sum(1 for v in active_alarms.values() if v)
@@ -151,8 +110,9 @@ def run():
                     pi = sensor_idx.get(predicted_sensors[0], -1)
                     if pi >= 0:
                         confusion[ti, pi] += 1
-                else:
-                    confusion[ti, -1] += 1  # if we had a "no prediction" column
+                # (no prediction -> no confusion increment; the matrix has no
+                #  dedicated "no prediction" column, and writing to index -1
+                #  would corrupt the last sensor's column.)
 
         # Which expected residuals fired?
         fired_expected = [rn for rn in expected if alarms.get(rn, False)]

@@ -9,6 +9,7 @@ Builds on top of the existing evaluate() methods — does not modify
 any engine code.
 """
 import sys
+import os
 import numpy as np
 import pandas as pd
 from dataclasses import dataclass, field
@@ -16,9 +17,8 @@ from typing import Dict, List, Tuple, Optional, Any
 from copy import deepcopy
 from collections import defaultdict
 
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/simulator')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/engine')
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/attacks')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common  # noqa: F401, E402  # sets up simulator/engine/attacks/src sys.path
 
 from pwr_sim import PWRSolver, recompute_spatial_columns
 from residual_engine import ResidualEngine, PhysicsParams

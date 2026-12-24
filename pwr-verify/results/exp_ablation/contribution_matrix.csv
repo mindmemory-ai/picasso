@@ -1,7 +1,7 @@
 ,static,dynamic,spatial,equipment,pinn
-causal_violation,0.0,0.3333333333333333,0.0,0.0,0.0
+causal_violation,0.0,0.6666666666666666,0.0,0.0,0.0
 coordinated_multisystem,0.5,0.0,0.125,0.125,0.0
-coordinated_power_mask,0.42857142857142855,0.14285714285714285,0.0,0.0,0.0
+coordinated_power_mask,0.4285714285714286,0.28571428571428575,0.0,0.0,0.0
 coordinated_sg_mask,1.0,0.0,0.0,0.0,0.0
 flat_axial,0.0,0.0,1.0,0.0,0.0
 flow_reversal,0.5,0.0,0.5,0.0,0.0
@@ -9,6 +9,10 @@ freeze_T_m,0.625,0.25,0.0,0.125,0.0
 leg_consistency_violation,0.0,0.0,1.0,0.0,0.0
 noise_injection,1.0,1.0,1.0,0.0,0.5
 offset_steam_flow,0.6666666666666666,0.0,0.0,0.0,0.0
+pinn_cold_leg_anomaly,0.0,0.0,0.0,0.0,1.0
+pinn_fuel_overpower,0.0,0.0,0.0,0.0,1.0
+pinn_loop_hot_spot,0.0,0.0,0.0,0.0,1.0
+pinn_sg_fouling,0.0,0.0,0.0,0.0,1.0
 pinn_spatial_tamper,0.0,0.0,0.0,0.0,1.0
 pressure_cascade_violation,0.0,0.0,1.0,0.0,0.0
 pump_curve_violation,0.5,0.0,0.0,0.5,0.0
@@ -20,5 +24,5 @@ sg_fouling,0.6666666666666667,0.0,0.0,0.33333333333333337,0.0
 sg_pressure_tamper,1.0,0.0,0.0,0.0,0.0
 spatial_reshape,0.0,0.0,1.0,0.0,0.0
 subcooling_violation,1.0,0.0,0.0,0.0,0.0
-transport_delay_violation,0.0,0.0,0.0,0.0,0.0
-valve_characteristic_violation,0.6666666666666666,0.0,0.0,0.0,0.0
+transport_delay_violation,0.0,0.0,1.0,0.0,0.0
+valve_characteristic_violation,0.6666666666666667,0.0,0.0,0.33333333333333337,0.0

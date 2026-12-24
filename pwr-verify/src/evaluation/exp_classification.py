@@ -18,13 +18,12 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from collections import defaultdict
 
-sys.path.insert(0, '/mnt/d/workspace/picasso/src/attacks')
+from common import results_dir
 from injector import AttackInjector
 
 SEED = 42
 np.random.seed(SEED)
-OUT_DIR = '/mnt/d/workspace/picasso/results/exp_classification'
-os.makedirs(OUT_DIR, exist_ok=True)
+OUT_DIR = results_dir('exp_classification')
 
 # ---- Dimension definitions ----
 PHYSICS_DOMAINS = {
@@ -49,12 +48,14 @@ STEALTH_LEVELS = {
 
 ENGINE_CATEGORIES = {
     'static': ['r_mass', 'r_core', 'r_sg', 'r_sg_steam', 'r_turb', 'r_cool',
-               'r_equil', 'r_sg_saturation', 'r_reactivity_balance', 'r_subcooling'],
+               'r_equil', 'r_sg_saturation', 'r_reactivity_balance', 'r_subcooling',
+               'r_pzr_pressure', 'r_pzr_level', 'r_xe_balance'],
     'dynamic': ['r_dTf_dt', 'r_dTm_dt', 'r_causal'],
     'spatial': ['r_T_mono', 'r_T_axial', 'r_P_cascade', 'r_mdot_dir',
                 'r_transport', 'r_fuel_cosine', 'r_coolant_axial', 'r_leg_consistency'],
     'equipment': ['r_pump', 'r_valve', 'r_U_sg', 'r_pump_head'],
-    'pinn': ['r_pinn_spatial_tamper'],
+    'pinn': ['r_pinn_spatial_tamper', 'r_pinn_axial_power', 'r_pinn_fuel_radial',
+             'r_pinn_loop_th', 'r_pinn_sg_utube'],
 }
 
 ATTACK_TARGETS = {

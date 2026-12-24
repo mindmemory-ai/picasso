@@ -35,6 +35,18 @@
   "offset_steam_flow": [
     "static"
   ],
+  "pinn_cold_leg_anomaly": [
+    "pinn"
+  ],
+  "pinn_fuel_overpower": [
+    "pinn"
+  ],
+  "pinn_loop_hot_spot": [
+    "pinn"
+  ],
+  "pinn_sg_fouling": [
+    "pinn"
+  ],
   "pinn_spatial_tamper": [
     "pinn"
   ],
@@ -72,8 +84,11 @@
   "subcooling_violation": [
     "static"
   ],
-  "transport_delay_violation": [],
+  "transport_delay_violation": [
+    "spatial"
+  ],
   "valve_characteristic_violation": [
-    "static"
+    "static",
+    "equipment"
   ]
 }

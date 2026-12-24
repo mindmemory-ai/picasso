@@ -1,13 +1,13 @@
 {
   "steady_state_fpr": {
-    "mean_fpr": 0.0,
+    "mean_fpr": 0.008997000999666778,
     "std_fpr": 0.0,
-    "max_fpr": 0.0,
-    "min_fpr": 0.0,
+    "max_fpr": 0.008997000999666778,
+    "min_fpr": 0.008997000999666778,
     "n_runs": 5
   },
   "noise_at_1pct_fpr": 0.0,
   "optimal_epsilon_multiplier": 0.1,
-  "optimal_f1": 0.8802152757143086,
+  "optimal_f1": 0.8785746214820433,
   "transient_fpr": 0.0
 }

@@ -3,33 +3,35 @@
     {
       "profile": "causal_violation",
       "lost_residuals": [
+        "r_core",
         "r_equil",
         "r_cool",
-        "r_core"
+        "r_xe_balance"
       ]
     },
     {
       "profile": "coordinated_multisystem",
       "lost_residuals": [
-        "r_mass",
-        "r_turb",
-        "r_sg",
-        "r_equil",
-        "r_reactivity_balance",
-        "r_subcooling",
         "r_core",
-        "r_sg_steam"
+        "r_reactivity_balance",
+        "r_turb",
+        "r_subcooling",
+        "r_mass",
+        "r_equil",
+        "r_sg_steam",
+        "r_sg"
       ]
     },
     {
       "profile": "coordinated_power_mask",
       "lost_residuals": [
-        "r_turb",
-        "r_sg",
-        "r_equil",
-        "r_reactivity_balance",
         "r_core",
-        "r_sg_steam"
+        "r_reactivity_balance",
+        "r_turb",
+        "r_xe_balance",
+        "r_equil",
+        "r_sg_steam",
+        "r_sg"
       ]
     },
     {
@@ -48,39 +50,54 @@
     {
       "profile": "freeze_T_m",
       "lost_residuals": [
-        "r_turb",
-        "r_sg",
-        "r_equil",
-        "r_reactivity_balance",
-        "r_subcooling",
         "r_core",
-        "r_sg_steam"
+        "r_reactivity_balance",
+        "r_turb",
+        "r_subcooling",
+        "r_equil",
+        "r_sg_steam",
+        "r_sg"
       ]
     },
     {
       "profile": "noise_injection",
       "lost_residuals": [
-        "r_sg_steam",
-        "r_mass"
+        "r_mass",
+        "r_sg_steam"
       ]
     },
     {
       "profile": "offset_steam_flow",
       "lost_residuals": [
-        "r_sg_steam",
-        "r_mass"
+        "r_mass",
+        "r_sg_steam"
+      ]
+    },
+    {
+      "profile": "pinn_fuel_overpower",
+      "lost_residuals": [
+        "r_core",
+        "r_equil",
+        "r_cool",
+        "r_xe_balance"
+      ]
+    },
+    {
+      "profile": "pinn_sg_fouling",
+      "lost_residuals": [
+        "r_sg_saturation"
       ]
     },
     {
       "profile": "pinn_spatial_tamper",
       "lost_residuals": [
-        "r_turb",
-        "r_sg",
-        "r_equil",
-        "r_reactivity_balance",
-        "r_subcooling",
         "r_core",
-        "r_sg_steam"
+        "r_reactivity_balance",
+        "r_turb",
+        "r_subcooling",
+        "r_equil",
+        "r_sg_steam",
+        "r_sg"
       ]
     },
     {
@@ -92,9 +109,10 @@
     {
       "profile": "ramp_power_down",
       "lost_residuals": [
+        "r_core",
         "r_equil",
         "r_cool",
-        "r_core"
+        "r_xe_balance"
       ]
     },
     {
@@ -112,13 +130,13 @@
     {
       "profile": "sg_fouling",
       "lost_residuals": [
-        "r_turb",
-        "r_sg",
-        "r_equil",
-        "r_reactivity_balance",
-        "r_subcooling",
         "r_core",
-        "r_sg_steam"
+        "r_reactivity_balance",
+        "r_turb",
+        "r_subcooling",
+        "r_equil",
+        "r_sg_steam",
+        "r_sg"
       ]
     },
     {
@@ -130,13 +148,13 @@
     {
       "profile": "subcooling_violation",
       "lost_residuals": [
-        "r_turb",
-        "r_sg",
-        "r_equil",
-        "r_reactivity_balance",
-        "r_subcooling",
         "r_core",
-        "r_sg_steam"
+        "r_reactivity_balance",
+        "r_turb",
+        "r_subcooling",
+        "r_equil",
+        "r_sg_steam",
+        "r_sg"
       ]
     },
     {
@@ -148,8 +166,8 @@
     {
       "profile": "valve_characteristic_violation",
       "lost_residuals": [
-        "r_sg_steam",
-        "r_mass"
+        "r_mass",
+        "r_sg_steam"
       ]
     }
   ],
@@ -157,7 +175,8 @@
     {
       "profile": "causal_violation",
       "lost_residuals": [
-        "r_dTf_dt"
+        "r_dTf_dt",
+        "r_causal"
       ]
     },
     {
@@ -170,7 +189,9 @@
     {
       "profile": "coordinated_power_mask",
       "lost_residuals": [
-        "r_dTf_dt"
+        "r_dTf_dt",
+        "r_dTm_dt",
+        "r_causal"
       ]
     },
     {
@@ -183,8 +204,14 @@
     {
       "profile": "noise_injection",
       "lost_residuals": [
-        "r_sg_steam",
-        "r_mass"
+        "r_mass",
+        "r_sg_steam"
+      ]
+    },
+    {
+      "profile": "pinn_fuel_overpower",
+      "lost_residuals": [
+        "r_dTf_dt"
       ]
     },
     {
@@ -197,7 +224,8 @@
     {
       "profile": "ramp_power_down",
       "lost_residuals": [
-        "r_dTf_dt"
+        "r_dTf_dt",
+        "r_causal"
       ]
     },
     {
@@ -219,7 +247,8 @@
     {
       "profile": "coordinated_multisystem",
       "lost_residuals": [
-        "r_leg_consistency"
+        "r_leg_consistency",
+        "r_transport"
       ]
     },
     {
@@ -237,14 +266,28 @@
     {
       "profile": "leg_consistency_violation",
       "lost_residuals": [
-        "r_leg_consistency"
+        "r_leg_consistency",
+        "r_transport"
       ]
     },
     {
       "profile": "noise_injection",
       "lost_residuals": [
-        "r_sg_steam",
-        "r_mass"
+        "r_mass",
+        "r_sg_steam"
+      ]
+    },
+    {
+      "profile": "pinn_cold_leg_anomaly",
+      "lost_residuals": [
+        "r_leg_consistency",
+        "r_T_mono"
+      ]
+    },
+    {
+      "profile": "pinn_loop_hot_spot",
+      "lost_residuals": [
+        "r_leg_consistency"
       ]
     },
     {
@@ -265,15 +308,21 @@
       "lost_residuals": [
         "r_fuel_cosine"
       ]
+    },
+    {
+      "profile": "transport_delay_violation",
+      "lost_residuals": [
+        "r_transport"
+      ]
     }
   ],
   "equipment": [
     {
       "profile": "coordinated_multisystem",
       "lost_residuals": [
-        "r_U_sg",
         "r_pump",
-        "r_pump_head"
+        "r_pump_head",
+        "r_U_sg"
       ]
     },
     {
@@ -323,6 +372,7 @@
     {
       "profile": "valve_characteristic_violation",
       "lost_residuals": [
+        "r_valve",
         "r_U_sg"
       ]
     }
@@ -331,143 +381,72 @@
     {
       "profile": "causal_violation",
       "lost_residuals": [
-        "pinn_available"
+        "r_pinn_fuel_radial"
       ]
     },
     {
       "profile": "coordinated_multisystem",
       "lost_residuals": [
-        "r_pinn_spatial_tamper",
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "coordinated_power_mask",
-      "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "coordinated_sg_mask",
-      "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "flat_axial",
-      "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "flow_reversal",
-      "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "freeze_T_m",
-      "lost_residuals": [
-        "pinn_available"
+        "r_pinn_loop_th",
+        "r_pinn_spatial_tamper"
       ]
     },
     {
       "profile": "leg_consistency_violation",
       "lost_residuals": [
-        "pinn_available"
+        "r_pinn_loop_th"
       ]
     },
     {
       "profile": "noise_injection",
       "lost_residuals": [
-        "pinn_available",
         "r_mass"
       ]
     },
     {
-      "profile": "offset_steam_flow",
+      "profile": "pinn_cold_leg_anomaly",
       "lost_residuals": [
-        "pinn_available"
+        "r_pinn_loop_th"
+      ]
+    },
+    {
+      "profile": "pinn_fuel_overpower",
+      "lost_residuals": [
+        "r_pinn_fuel_radial"
+      ]
+    },
+    {
+      "profile": "pinn_loop_hot_spot",
+      "lost_residuals": [
+        "r_pinn_loop_th",
+        "r_pinn_sg_utube"
+      ]
+    },
+    {
+      "profile": "pinn_sg_fouling",
+      "lost_residuals": [
+        "r_pinn_sg_utube"
       ]
     },
     {
       "profile": "pinn_spatial_tamper",
       "lost_residuals": [
-        "r_pinn_spatial_tamper",
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "pressure_cascade_violation",
-      "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "pump_curve_violation",
-      "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "pump_head_violation",
-      "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "ramp_power_down",
-      "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "reactivity_injection",
-      "lost_residuals": [
-        "pinn_available"
+        "r_pinn_loop_th",
+        "r_pinn_spatial_tamper"
       ]
     },
     {
       "profile": "reverse_T_flow",
       "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "sg_fouling",
-      "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "sg_pressure_tamper",
-      "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "spatial_reshape",
-      "lost_residuals": [
-        "pinn_available"
+        "r_pinn_sg_utube",
+        "r_pinn_spatial_tamper"
       ]
     },
     {
       "profile": "subcooling_violation",
       "lost_residuals": [
-        "r_pinn_spatial_tamper",
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "transport_delay_violation",
-      "lost_residuals": [
-        "pinn_available"
-      ]
-    },
-    {
-      "profile": "valve_characteristic_violation",
-      "lost_residuals": [
-        "pinn_available"
+        "r_pinn_loop_th",
+        "r_pinn_spatial_tamper"
       ]
     }
   ]

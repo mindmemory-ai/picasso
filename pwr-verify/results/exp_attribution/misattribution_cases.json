@@ -10,18 +10,19 @@
       "mdot_M",
       "mdot_fw"
     ],
-    "n_active_alarms": 2,
+    "n_active_alarms": 3,
     "active_alarms": [
       "r_cool",
-      "r_mass"
+      "r_mass",
+      "r_pinn_sg_utube"
     ],
     "expected_residuals": [
       "r_cool",
       "r_mass"
     ],
     "fired_expected": [
-      "r_mass",
-      "r_cool"
+      "r_cool",
+      "r_mass"
     ],
     "missed_expected": [],
     "hit_top1": false,
@@ -30,9 +31,10 @@
     "top_results": [
       {
         "sensor": "mdot_M",
-        "confidence": 0.4,
+        "confidence": 0.34443113022946903,
         "matched_residuals": [
-          "r_cool"
+          "r_cool",
+          "r_pinn_sg_utube"
         ]
       },
       {
@@ -52,8 +54,9 @@
     "predicted_top3": [
       "P_sg"
     ],
-    "n_active_alarms": 1,
+    "n_active_alarms": 2,
     "active_alarms": [
+      "r_pinn_sg_utube",
       "r_sg_saturation"
     ],
     "expected_residuals": [
@@ -69,8 +72,9 @@
     "top_results": [
       {
         "sensor": "P_sg",
-        "confidence": 1.0,
+        "confidence": 0.55,
         "matched_residuals": [
+          "r_pinn_sg_utube",
           "r_sg_saturation"
         ]
       }
@@ -85,9 +89,10 @@
     "predicted_top3": [
       "mdot_M"
     ],
-    "n_active_alarms": 1,
+    "n_active_alarms": 2,
     "active_alarms": [
-      "r_cool"
+      "r_cool",
+      "r_pinn_sg_utube"
     ],
     "expected_residuals": [
       "r_transport"
@@ -102,9 +107,48 @@
     "top_results": [
       {
         "sensor": "mdot_M",
-        "confidence": 0.4,
+        "confidence": 0.38235218170492385,
         "matched_residuals": [
-          "r_cool"
+          "r_cool",
+          "r_pinn_sg_utube"
+        ]
+      }
+    ]
+  },
+  {
+    "profile": "pinn_cold_leg_anomaly",
+    "true_sensors": [
+      "T_cold_leg"
+    ],
+    "predicted_top3": [
+      "T_hot_leg"
+    ],
+    "n_active_alarms": 4,
+    "active_alarms": [
+      "r_T_mono",
+      "r_leg_consistency",
+      "r_pinn_loop_th",
+      "r_pinn_sg_utube"
+    ],
+    "expected_residuals": [
+      "r_pinn_loop_th"
+    ],
+    "fired_expected": [
+      "r_pinn_loop_th"
+    ],
+    "missed_expected": [],
+    "hit_top1": false,
+    "hit_top3": false,
+    "hit_top5": false,
+    "top_results": [
+      {
+        "sensor": "T_hot_leg",
+        "confidence": 0.567562621561408,
+        "matched_residuals": [
+          "r_T_mono",
+          "r_leg_consistency",
+          "r_pinn_loop_th",
+          "r_pinn_sg_utube"
         ]
       }
     ]

@@ -21,7 +21,14 @@ import torch
 import os
 import warnings
 
-sys.path.insert(0, '/mnt/d/workspace/picasso/src')
+# The PINN models are small MLPs; multi-threaded CPU inference incurs more
+# thread-scheduling overhead than it saves.  Single-threaded is measurably
+# faster here (~8.4 ms vs ~12.4 ms per full engine step).
+torch.set_num_threads(1)
+
+_src_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _src_dir not in sys.path:
+    sys.path.insert(0, _src_dir)
 
 # ---------------------------------------------------------------------------
 # Checkpoint paths (absolute, resolved at module load time)
@@ -574,6 +581,9 @@ class PinnEngine:
 
         Uses SGUtubeSolver as the physics-based reference — compares
         PINN-predicted T_p(x) against solver T_p(x) at 5 positions.
+
+        The steady-state solver reference depends only on the boundary
+        conditions (T_hot, T_sat, mdot_steam), so it is cached across steps.
         """
         slot = self.sg_utube
         L_tube = slot.get_param('L_tube', 20.0)
@@ -586,14 +596,20 @@ class PinnEngine:
         T_sat = float(sv.get('T_sat', 554.0))
         mdot_steam = float(sv.get('mdot_steam', 1850.0))
 
-        # Quick solver reference at measurement positions
-        from simulator.sg_utube_solver import SGUtubeSolver
-        solver = SGUtubeSolver(n_nodes=100)
-        ref = solver.solve_steady(T_p_in=T_hot, T_sat=T_sat,
-                                  mdot_steam=mdot_steam)
-        x_meas = np.array([0.0, L_tube/4, L_tube/2, 3*L_tube/4, L_tube],
-                          dtype=np.float32)
-        T_solver = np.interp(x_meas, ref['x'], ref['T_p'])
+        # Cache the steady solver reference keyed on its boundary conditions.
+        key = (round(T_hot, 4), round(T_sat, 4), round(mdot_steam, 4))
+        cached = getattr(self, '_sg_cache', None)
+        if cached is None or cached[0] != key:
+            from simulator.sg_utube_solver import SGUtubeSolver
+            solver = SGUtubeSolver(n_nodes=100)
+            ref = solver.solve_steady(T_p_in=T_hot, T_sat=T_sat,
+                                      mdot_steam=mdot_steam)
+            x_meas = np.array([0.0, L_tube/4, L_tube/2, 3*L_tube/4, L_tube],
+                              dtype=np.float32)
+            T_solver = np.interp(x_meas, ref['x'], ref['T_p'])
+            self._sg_cache = (key, x_meas, T_solver)
+        else:
+            _, x_meas, T_solver = cached
 
         # PINN prediction at same positions
         x_n = x_meas / L_tube
