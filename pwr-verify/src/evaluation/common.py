@@ -61,6 +61,11 @@ from attribution import ALL_RESIDUALS
 # real residuals.
 _PHYSICAL_RESIDUALS = set(ALL_RESIDUALS)
 
+# ODE-only mode (PICASSO_ENGINES=ode): drop the PINN engine so every experiment
+# can run the 4-engine / 28-residual ODE configuration without per-script edits.
+ODE_ONLY = os.environ.get('PICASSO_ENGINES', '').strip().lower() == 'ode'
+PINN_RESIDUALS = {r for r in ALL_RESIDUALS if r.startswith('r_pinn_')}
+
 try:
     from pinn_engine import pinn_engine
     PINN_AVAILABLE = True
@@ -88,6 +93,8 @@ class StatefulEngineEvaluator:
     """
 
     def __init__(self, active=('static', 'dynamic', 'spatial', 'equipment', 'pinn')):
+        if ODE_ONLY:
+            active = tuple(e for e in active if e != 'pinn')
         self.active = set(active)
         self.static = ResidualEngine() if 'static' in self.active else None
         self.dynamic = DynamicResponseEngine() if 'dynamic' in self.active else None

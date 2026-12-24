@@ -14,7 +14,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from collections import defaultdict
 
-from common import results_dir, StatefulEngineEvaluator, PINN_AVAILABLE
+from common import results_dir, StatefulEngineEvaluator, PINN_AVAILABLE, ODE_ONLY
 
 from pwr_sim import PWRSolver, recompute_spatial_columns
 from injector import AttackInjector
@@ -24,19 +24,34 @@ np.random.seed(SEED)
 OUT_DIR = results_dir('exp_ablation')
 
 # ---- engine set definitions ----
-ENGINE_SETS = {
-    'full':              ['static', 'dynamic', 'spatial', 'equipment', 'pinn'],
-    'no_pinn':           ['static', 'dynamic', 'spatial', 'equipment'],
-    'no_equipment':      ['static', 'dynamic', 'spatial', 'pinn'],
-    'no_spatial':        ['static', 'dynamic', 'equipment', 'pinn'],
-    'no_dynamic':        ['static', 'spatial', 'equipment', 'pinn'],
-    'no_static':         ['dynamic', 'spatial', 'equipment', 'pinn'],
-    'static_only':       ['static'],
-    'dynamic_only':      ['dynamic'],
-    'spatial_only':      ['spatial'],
-    'equipment_only':    ['equipment'],
-    'pinn_only':         ['pinn'],
-}
+if ODE_ONLY:
+    ENGINE_SETS = {
+        'full':           ['static', 'dynamic', 'spatial', 'equipment'],
+        'no_equipment':   ['static', 'dynamic', 'spatial'],
+        'no_spatial':     ['static', 'dynamic', 'equipment'],
+        'no_dynamic':     ['static', 'spatial', 'equipment'],
+        'no_static':      ['dynamic', 'spatial', 'equipment'],
+        'static_only':    ['static'],
+        'dynamic_only':   ['dynamic'],
+        'spatial_only':   ['spatial'],
+        'equipment_only': ['equipment'],
+    }
+else:
+    ENGINE_SETS = {
+        'full':              ['static', 'dynamic', 'spatial', 'equipment', 'pinn'],
+        'no_pinn':           ['static', 'dynamic', 'spatial', 'equipment'],
+        'no_equipment':      ['static', 'dynamic', 'spatial', 'pinn'],
+        'no_spatial':        ['static', 'dynamic', 'equipment', 'pinn'],
+        'no_dynamic':        ['static', 'spatial', 'equipment', 'pinn'],
+        'no_static':         ['dynamic', 'spatial', 'equipment', 'pinn'],
+        'static_only':       ['static'],
+        'dynamic_only':      ['dynamic'],
+        'spatial_only':      ['spatial'],
+        'equipment_only':    ['equipment'],
+        'pinn_only':         ['pinn'],
+    }
+
+ENGINE_NAMES = list(ENGINE_SETS['full'])
 
 ENGINE_RESIDUAL_MAP = {
     'static': ['r_mass', 'r_core', 'r_sg', 'r_sg_steam', 'r_turb', 'r_cool',
@@ -113,7 +128,7 @@ def run():
 
     # ---- Build contribution matrix ----
     profile_names = sorted(list(all_results['full'].keys()))
-    engine_names = ['static', 'dynamic', 'spatial', 'equipment', 'pinn']
+    engine_names = ENGINE_NAMES
     contrib_matrix = np.zeros((len(profile_names), len(engine_names)))
 
     for i, pn in enumerate(profile_names):

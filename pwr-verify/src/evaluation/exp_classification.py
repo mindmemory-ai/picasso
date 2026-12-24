@@ -18,7 +18,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from collections import defaultdict
 
-from common import results_dir
+from common import results_dir, ODE_ONLY
 from injector import AttackInjector
 
 SEED = 42
@@ -57,6 +57,9 @@ ENGINE_CATEGORIES = {
     'pinn': ['r_pinn_spatial_tamper', 'r_pinn_axial_power', 'r_pinn_fuel_radial',
              'r_pinn_loop_th', 'r_pinn_sg_utube'],
 }
+if ODE_ONLY:
+    # ODE paper: coverage analysis spans the 28 ODE residuals only.
+    ENGINE_CATEGORIES.pop('pinn', None)
 
 ATTACK_TARGETS = {
     'temperature': ['T_m', 'T_in', 'T_out', 'T_f', 'T_sat', 'T_f_bottom', 'T_f_mid',

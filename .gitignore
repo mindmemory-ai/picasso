@@ -56,6 +56,11 @@ nohup.out
 # Experiment run logs
 .exp_logs/
 
+# Split-paper experiment results (working copies, regenerable via run_experiments.sh)
+results_ode/
+results_full_ablation/
+results_pinn/
+
 # LaTeX build artifacts
 paper/
 paper/main.aux

@@ -19,8 +19,15 @@ import matplotlib.pyplot as plt
 import networkx as nx
 from collections import defaultdict
 
-from common import results_dir
+from common import results_dir, ODE_ONLY, PINN_RESIDUALS
 from attribution import SIGNATURE_MATRIX
+
+if ODE_ONLY:
+    # ODE paper: the bipartite graph only spans the 28 ODE residuals.
+    SIGNATURE_MATRIX = {
+        s: {r: w for r, w in res.items() if r not in PINN_RESIDUALS}
+        for s, res in SIGNATURE_MATRIX.items()
+    }
 
 SEED = 42
 np.random.seed(SEED)
